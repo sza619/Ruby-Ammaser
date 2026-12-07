@@ -10,16 +10,21 @@ public class animControl : MonoBehaviour
 
     public float speed = 5f;
     public Animator anim;
+    //private managerjs managerjs;
     void Start()
     {
         anim = GetComponent<Animator>();
         sr = this.GetComponent<SpriteRenderer>();
         rb = this.GetComponent<Rigidbody2D>();
+        //managerjs = GameObject.Find("joystick").GetComponent<managerJoystick>();
     }
 
     void Update()
     {
-        if(Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.A))
+        //inputX = managerjs.inputHorizontal();
+        //inputZ = managerjs.inputVertical();
+
+        if (Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.A))
         {
             transform.Translate(Vector2.left * (Time.deltaTime * speed));
             anim.SetBool("isWalking", false);
