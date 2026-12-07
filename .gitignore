@@ -4,6 +4,16 @@
 [Bb]uild/
 [Bb]uilds/
 [Ll]ogs/
+[Uu]ser[Ss]ettings/
+
+# Editors
+.idea/
+.vscode/
+
+# Android builds and signing keys (keep the keystore OUTSIDE the repo)
+*.aab
+*.keystore
+*.jks
 
 # Uncomment this line if you wish to ignore the asset store tools plugin
 # [Aa]ssets/AssetStoreTools*
