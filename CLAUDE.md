@@ -16,8 +16,8 @@ The owner wants to work **one step at a time**. Finish one phase, show what chan
   Unity rebuilds them on first open.
 
 ## Project facts (checked Dec 2026)
-- **Editor version in the project:** 2020.1.11f1 (no longer supported). Upgrade target: **Unity 6 LTS**. If that upgrade gets
-  messy, fall back to 2021.3 LTS, which is enough for a sideloaded APK.
+- **Editor version:** **Unity 6.6 (6000.6.12f1)**, upgraded from 2020.1.11f1 in Dec 2026, with the Android modules installed.
+  Unity can't downgrade a project, so don't open it in an older editor.
 - **Git:** remote `origin` = `https://github.com/sza619/Ruby-Ammaser.git` (the owner's repo, standalone, not a fork);
   `upstream` = `https://github.com/Prajwal2001/Ruby-Ammaser.git` (co-developer, kept for history and credit; don't push there).
   `master` ends at `065cdee` (Nov 2020). Work happens on branch `mobile-controls`.
@@ -35,7 +35,9 @@ The owner wants to work **one step at a time**. Finish one phase, show what chan
 `GameScene 1` (level 2) → `won scene`. Dying loads `lost scene`. Scenes are loaded **by name**, in
 `Assets/Scripts/*` (`maintogame`, `tonextlevel`, `togamescene1`, `tovictory`, `characterdestroy`, `restartbutton`, `backtomainmenu`, ...).
 
-**Build Settings currently enable only `GameScene`.** All 9 scenes must be enabled, with `OpeningScene` at index 0.
+All 9 scenes are enabled in flow order, with `OpeningScene` at index 0. To reset the list, use the menu
+**Ruby Ammaser → Set Build Scenes** (`Assets/Editor/BuildScenesSetup.cs`). Level 1 (`GameScene`) uses `Controls`;
+level 2 (`GameScene 1`) still uses `PlayerMovement` + `animControl`.
 
 ## Known problems to fix
 1. `Assets/Scripts/PlayerMovement.cs` has `using UnityEditor;`, which breaks every player build. Remove it.
@@ -60,7 +62,7 @@ The owner wants to work **one step at a time**. Finish one phase, show what chan
 3. Add to `.gitignore`: `UserSettings/`, `*.apk`, `*.aab`, `*.keystore`, `*.jks`, `Builds/`, `.idea/`, `*.csproj`, `*.sln`.
 4. Add a `README.md` covering what the game is, credits (sza619, Prajwal2001), how to open it, and how to build.
 
-### Phase 2: upgrade Unity
+### Phase 2: upgrade Unity (DONE Dec 2026: removed `UnityEditor` from `PlayerMovement`, the GitHub plugin, `collab-proxy`, `ide.vscode`; flow play-tested)
 5. Open in Unity 6 LTS from Unity Hub, accept the upgrade, and let the API Updater run.
 6. Fix compile errors (`PlayerMovement` `UnityEditor` first). Update packages in Package Manager and remove dead ones.
 7. Play every scene in the editor and fix anything broken (missing scripts, sprite or animation issues, TextMeshPro essentials import).

@@ -26,24 +26,24 @@ public class Controls : MonoBehaviour
     {
         dirX = CrossPlatformInputManager.GetAxis("Horizontal") * moveSpeed;
 
-        if (CrossPlatformInputManager.GetButtonDown("Jump") && rb.velocity.y == 0)
+        if (CrossPlatformInputManager.GetButtonDown("Jump") && rb.linearVelocity.y == 0)
         { rb.AddForce(Vector2.up * 500f); }
 
-        if (Mathf.Abs(dirX) > 0 && rb.velocity.y == 0)
+        if (Mathf.Abs(dirX) > 0 && rb.linearVelocity.y == 0)
             anim.SetBool("isWalking", true);
         else
             anim.SetBool("isWalking", false);
 
-        if(rb.velocity.y == 0)
+        if(rb.linearVelocity.y == 0)
         {
             anim.SetBool("isJumping", false);
             anim.SetBool("isFalling", false);
         }
 
-        if (rb.velocity.y > 0)
+        if (rb.linearVelocity.y > 0)
             anim.SetBool("isJumping", true);
 
-        if (rb.velocity.y < 0)
+        if (rb.linearVelocity.y < 0)
         {
             anim.SetBool("isJumping", false);
             anim.SetBool("isFalling", true);
@@ -52,7 +52,7 @@ public class Controls : MonoBehaviour
 
     private void FixedUpdate()
     {
-        rb.velocity = new Vector2(dirX, rb.velocity.y);
+        rb.linearVelocity = new Vector2(dirX, rb.linearVelocity.y);
     }
 
     private void LateUpdate()
