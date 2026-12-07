@@ -26,8 +26,17 @@ The owner wants to work **one step at a time**. Finish one phase, show what chan
   `Assets/characters/`) and the 2019.4 → 2020.1 upgrade are committed as-is on `mobile-controls` ("WIP: 2022 mobile controls ...").
 - **Git LFS is required.** `.gitattributes` stores PNG, WAV, DLL and other binaries in LFS, and the history has LFS pointers.
   Without `git lfs` installed, a clone has no art or sound. After cloning run `git lfs pull` and check a PNG opens.
-- **Animation:** SpriterDotNet (`Assets/SpriterDotNet`) plays `.scml` animations from the Spriter tool, plus Unity Animator bools
-  `isWalking` / `isJumping` / `isFalling`.
+- **Animation:** SpriterDotNet (`Assets/SpriterDotNet`) plays `.scml` animations from the Spriter tool. The player's Animator
+  (`Assets/characters/Idle/idle_000.controller`) has only the bool `isWalking`. `PlayerController` also sets `isJumping` /
+  `isFalling`, but only if they exist.
+- **Input:** `PlayerController` (`Assets/Scripts/PlayerController.cs`) is the only player controller, in both levels. It reads
+  keyboard (Input Manager) + on-screen buttons. The buttons are `Assets/Prefabs/TouchControls.prefab` (`TouchButton` →
+  static `TouchInput`). The old `Controls`, `PlayerMovement`, `animControl` and Standard Assets CrossPlatformInput were
+  removed. To rebuild the prefab and re-apply it to both levels, use the menu **Ruby Ammaser → Set Up Touch Controls**
+  (Edit mode only). The leftover `CROSS_PLATFORM_INPUT` / `MOBILE_INPUT` scripting defines are harmless.
+- **Ground check:** contact normals on the player's Rigidbody2D (solid colliders below the player, triggers ignored). The `ground`
+  tag is the **deadly** floor (`characterdestroy` loads `lost scene`). The `groundcheck` child collider has tag `groundT` in
+  level 2, which lets it collect rubies.
 - **Tags:** `forJumping`, `CorrectRuby`, `WrongRuby`, `door`, `Vdoor`, `ground`, `groundT`.
 
 ### Scenes and flow
@@ -36,23 +45,15 @@ The owner wants to work **one step at a time**. Finish one phase, show what chan
 `Assets/Scripts/*` (`maintogame`, `tonextlevel`, `togamescene1`, `tovictory`, `characterdestroy`, `restartbutton`, `backtomainmenu`, ...).
 
 All 9 scenes are enabled in flow order, with `OpeningScene` at index 0. To reset the list, use the menu
-**Ruby Ammaser → Set Build Scenes** (`Assets/Editor/BuildScenesSetup.cs`). Level 1 (`GameScene`) uses `Controls`;
-level 2 (`GameScene 1`) still uses `PlayerMovement` + `animControl`.
+**Ruby Ammaser → Set Build Scenes** (`Assets/Editor/BuildScenesSetup.cs`).
 
 ## Known problems to fix
-1. `Assets/Scripts/PlayerMovement.cs` has `using UnityEditor;`, which breaks every player build. Remove it.
-2. **There are two jump systems.**
-   - `PlayerMovement.Jump()` reads `Input.GetButtonDown("Jump")` inside `FixedUpdate`. That misses presses, and on-screen buttons never trigger it.
-   - `Controls.cs` reads `CrossPlatformInputManager` (works with the touch buttons) and also applies `AddForce`.
-   - Merge them into one player controller: read input in `Update`, apply physics in `FixedUpdate`, and use a proper ground check
-     instead of `velocity.y == 0`. Keep the ruby-pickup trigger logic from `PlayerMovement`.
-3. `animControl.cs` drives animation from the keyboard (`Input.GetKey(LeftArrow/A/...)`), so it won't react to touch. Drive it from the
-   same horizontal input value as the controller.
-4. `pausemenu.cs` uses `KeyCode.Escape`. On Android that's the Back button, which is fine to keep. Also add an on-screen pause button.
-5. `Assets/Plugins/GitHub/` (the old "GitHub for Unity" extension) and the package `com.unity.collab-proxy 1.3.9` are outdated.
-   Remove both if they cause errors after the upgrade.
-6. The Standard Assets CrossPlatformInput package dates from 2015–2018. If it causes trouble in Unity 6, replace it with the Input System
-   package's `OnScreenStick` / `OnScreenButton`, and set Active Input Handling = Both during the transition.
+Fixed so far: `UnityEditor` import, the two jump systems, keyboard-only animation, the GitHub plugin and `collab-proxy`, and
+CrossPlatformInput (replaced by `PlayerController` + `TouchControls`).
+1. `pausemenu.cs` uses `KeyCode.Escape`. On Android that's the Back button, which is fine to keep. Add an on-screen pause button.
+   **Level 2 (`GameScene 1`) has no pause menu at all**, so copy level 1's or make a prefab.
+2. The HUD and pause canvases still use Constant Pixel Size (800×600 reference unused). See Phase 3 step 11.
+3. `Assets/joystick/` (js.png, jsbg.png) isn't used by any scene. Keep it in case a joystick replaces the left/right buttons.
 
 ## Phases (do in order, checkpoint after each)
 
@@ -69,7 +70,7 @@ level 2 (`GameScene 1`) still uses `PlayerMovement` + `animControl`.
 8. Commit: "Upgrade to Unity 6".
 
 ### Phase 3: mobile gameplay
-9. One player controller (see problems 2–3). Make sure touch buttons and the keyboard both work, so it can still be tested in the editor.
+9. DONE: one player controller (`PlayerController`) + `TouchControls` prefab in both levels; touch and keyboard both work.
 10. Lay out the touch UI in game scenes: left/right (or joystick) at bottom-left, jump at bottom-right, pause at top-right.
     Buttons at least about 15 mm, inside the safe area.
 11. Every Canvas: Canvas Scaler = *Scale With Screen Size*, reference 1920×1080, match 0.5. Check 16:9, 19.5:9 and 4:3.

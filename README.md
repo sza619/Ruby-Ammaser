@@ -45,6 +45,6 @@ Keep the release keystore **outside this repo** and back it up. `*.keystore` and
 ## Controls
 | | Keyboard (editor/PC) | Touch (Android) |
 |---|---|---|
-| Move | ← → / A D | Left and right buttons or joystick (bottom-left) |
+| Move | ← → / A D | Left and right buttons (bottom-left) |
 | Jump | Space | Jump button (bottom-right) |
 | Pause | Esc | Back button (on-screen pause button is planned) |
