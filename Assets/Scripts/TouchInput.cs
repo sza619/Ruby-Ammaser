@@ -9,6 +9,7 @@ public static class TouchInput
     static int rightHeld;
     static bool jumpPressed;
     static bool jumpHeld;
+    static bool pausePressed;
 
     // -1 (left), 0 or +1 (right). Holding both cancels out.
     public static float Horizontal => (rightHeld > 0 ? 1f : 0f) - (leftHeld > 0 ? 1f : 0f);
@@ -23,6 +24,14 @@ public static class TouchInput
         return pressed;
     }
 
+    // True once per press of the on-screen pause button. Read by pausemenu.
+    public static bool ConsumePausePressed()
+    {
+        bool pressed = pausePressed;
+        pausePressed = false;
+        return pressed;
+    }
+
     public static void Press(TouchButton.Action action)
     {
         switch (action)
@@ -30,6 +39,7 @@ public static class TouchInput
             case TouchButton.Action.Left: leftHeld++; break;
             case TouchButton.Action.Right: rightHeld++; break;
             case TouchButton.Action.Jump: jumpPressed = true; jumpHeld = true; break;
+            case TouchButton.Action.Pause: pausePressed = true; break;
         }
     }
 
@@ -46,7 +56,7 @@ public static class TouchInput
     public static void Reset()
     {
         leftHeld = rightHeld = 0;
-        jumpPressed = jumpHeld = false;
+        jumpPressed = jumpHeld = pausePressed = false;
     }
 
     // Static state outlives scenes, so clear it on every scene load and when play mode starts.

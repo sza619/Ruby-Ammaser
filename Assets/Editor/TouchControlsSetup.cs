@@ -8,15 +8,18 @@ using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Editor-only: Ruby Ammaser > Set Up Touch Controls.
-// 1. Builds Assets/Prefabs/TouchControls.prefab (Left / Right / Jump buttons on a 1920x1080 scaled canvas).
+// Editor-only: Ruby Ammaser > Set Up Level UI.
+// 1. Builds Assets/Prefabs/TouchControls.prefab (Left / Right / Jump / Pause buttons on a 1920x1080 scaled canvas).
 // 2. In both level scenes: swaps the old player scripts for PlayerController, removes the missing
 //    Jumping.cs component, replaces the old CrossPlatformInput buttons with the prefab.
+// 3. Turns level 1's pause menu canvas into Assets/Prefabs/PauseMenu.prefab and adds it to level 2.
 // Safe to run more than once.
 public static class TouchControlsSetup
 {
     const string PrefabFolder = "Assets/Prefabs";
     const string PrefabPath = PrefabFolder + "/TouchControls.prefab";
+    const string PausePrefabPath = PrefabFolder + "/PauseMenu.prefab";
+    const int PauseMenuSortingOrder = 20; // above TouchControls (10), so the open menu blocks the game buttons
 
     // Level scene -> jump speed that matches how that level was tuned.
     static readonly (string scene, float jumpSpeed)[] Levels =
@@ -29,15 +32,15 @@ public static class TouchControlsSetup
     static readonly HashSet<string> OldButtonNames = new HashSet<string> { "LeftButton", "RightButton", "JumpButton" };
 
     // Greyed out in Play mode: scenes can't be opened or saved then.
-    [MenuItem("Ruby Ammaser/Set Up Touch Controls", true)]
+    [MenuItem("Ruby Ammaser/Set Up Level UI", true)]
     static bool CanRun() => !EditorApplication.isPlayingOrWillChangePlaymode;
 
-    [MenuItem("Ruby Ammaser/Set Up Touch Controls")]
+    [MenuItem("Ruby Ammaser/Set Up Level UI")]
     public static void Run()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode)
         {
-            EditorUtility.DisplayDialog("Set Up Touch Controls",
+            EditorUtility.DisplayDialog("Set Up Level UI",
                 "Stop Play mode first (press the Play button again), then run this menu item.", "OK");
             return;
         }
@@ -54,7 +57,7 @@ public static class TouchControlsSetup
         if (!string.IsNullOrEmpty(startScene) && File.Exists(startScene))
             EditorSceneManager.OpenScene(startScene);
 
-        Debug.Log("Set Up Touch Controls: done. Both levels use PlayerController + TouchControls.");
+        Debug.Log("Set Up Level UI: done. Both levels use PlayerController + TouchControls.");
     }
 
     // ---------- prefab ----------
@@ -86,6 +89,8 @@ public static class TouchControlsSetup
             new Vector2(0, 0), new Vector2(450, 190), 220);
         AddButton(root, "JumpButton", "Assets/characters/jump.png", TouchButton.Action.Jump,
             new Vector2(1, 0), new Vector2(-210, 210), 260);
+        AddButton(root, "PauseButton", "Assets/characters/pause.png", TouchButton.Action.Pause,
+            new Vector2(1, 1), new Vector2(-120, -120), 150);
 
         var prefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
         Object.DestroyImmediate(root);
@@ -105,14 +110,65 @@ public static class TouchControlsSetup
         rt.anchoredPosition = position;
         rt.sizeDelta = new Vector2(size, size);
 
+        EnsureSpriteImport(spritePath);
         var image = go.AddComponent<Image>();
         image.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(spritePath);
         image.preserveAspect = true;
         image.raycastTarget = true;
         if (image.sprite == null)
-            Debug.LogWarning($"Set Up Touch Controls: sprite not found at {spritePath}");
+            Debug.LogWarning($"Set Up Level UI: sprite not found at {spritePath}");
 
         go.AddComponent<TouchButton>().action = action;
+    }
+
+    static void EnsureSpriteImport(string path)
+    {
+        if (AssetImporter.GetAtPath(path) is TextureImporter ti && ti.textureType != TextureImporterType.Sprite)
+        {
+            ti.textureType = TextureImporterType.Sprite;
+            ti.spriteImportMode = SpriteImportMode.Single;
+            ti.SaveAndReimport();
+        }
+    }
+
+    // ---------- pause menu ----------
+
+    static void SetUpPauseMenu(UnityEngine.SceneManagement.Scene scene, List<string> log)
+    {
+        var menu = scene.GetRootGameObjects()
+            .SelectMany(r => r.GetComponentsInChildren<pausemenu>(true))
+            .FirstOrDefault();
+
+        if (menu != null)
+        {
+            var canvas = menu.GetComponent<Canvas>();
+            if (canvas != null && canvas.sortingOrder != PauseMenuSortingOrder)
+            {
+                canvas.sortingOrder = PauseMenuSortingOrder;
+                EditorUtility.SetDirty(canvas);
+                log.Add("pause menu drawn above touch controls");
+            }
+
+            // Level 1: make its pause menu the shared prefab (once).
+            if (!PrefabUtility.IsPartOfPrefabInstance(menu.gameObject))
+            {
+                menu.gameObject.name = "PauseMenu";
+                PrefabUtility.SaveAsPrefabAssetAndConnect(menu.gameObject, PausePrefabPath, InteractionMode.AutomatedAction);
+                log.Add("saved pause menu as " + PausePrefabPath);
+            }
+            return;
+        }
+
+        // Level 2: no pause menu yet, so add the shared one.
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PausePrefabPath);
+        if (prefab == null)
+        {
+            Debug.LogWarning("Set Up Level UI: no pause menu to copy yet (level 1 is processed first and provides it).");
+            return;
+        }
+        var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
+        instance.name = "PauseMenu";
+        log.Add("added PauseMenu");
     }
 
     // ---------- scenes ----------
@@ -130,7 +186,7 @@ public static class TouchControlsSetup
         var player = all.FirstOrDefault(g => g.CompareTag("Player"));
         if (player == null)
         {
-            Debug.LogError($"Set Up Touch Controls: no object tagged Player in {scenePath}");
+            Debug.LogError($"Set Up Level UI: no object tagged Player in {scenePath}");
             return;
         }
 
@@ -188,6 +244,8 @@ public static class TouchControlsSetup
             log.Add("added TouchControls");
         }
 
+        SetUpPauseMenu(scene, log);
+
         // EventSystem (needed for UI presses)
         if (!scene.GetRootGameObjects().Any(r => r.GetComponentInChildren<EventSystem>(true) != null))
         {
@@ -198,7 +256,7 @@ public static class TouchControlsSetup
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
-        Debug.Log($"Set Up Touch Controls: {Path.GetFileNameWithoutExtension(scenePath)}: " +
+        Debug.Log($"Set Up Level UI: {Path.GetFileNameWithoutExtension(scenePath)}: " +
                   (log.Count > 0 ? string.Join(", ", log) : "already up to date"));
     }
 }

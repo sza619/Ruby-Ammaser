@@ -55,6 +55,14 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
+        // Paused (Time.timeScale = 0): ignore input so nothing is queued for when the game resumes.
+        if (Time.timeScale == 0f)
+        {
+            horizontal = 0f;
+            TouchInput.ConsumeJumpPressed();
+            return;
+        }
+
         // Keyboard (arrows / A-D / Space) and touch buttons together.
         horizontal = Mathf.Clamp(Input.GetAxisRaw("Horizontal") + TouchInput.Horizontal, -1f, 1f);
 

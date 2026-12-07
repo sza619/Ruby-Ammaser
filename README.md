@@ -47,4 +47,4 @@ Keep the release keystore **outside this repo** and back it up. `*.keystore` and
 |---|---|---|
 | Move | ← → / A D | Left and right buttons (bottom-left) |
 | Jump | Space | Jump button (bottom-right) |
-| Pause | Esc | Back button (on-screen pause button is planned) |
+| Pause | Esc | Pause button (top-right) or Back button; also pauses when the app goes to the background |

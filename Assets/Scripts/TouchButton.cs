@@ -5,7 +5,7 @@ using UnityEngine.EventSystems;
 // or slides off the button. Needs an EventSystem in the scene.
 public class TouchButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
 {
-    public enum Action { Left, Right, Jump }
+    public enum Action { Left, Right, Jump, Pause }
 
     public Action action;
 

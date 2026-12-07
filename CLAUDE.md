@@ -32,8 +32,13 @@ The owner wants to work **one step at a time**. Finish one phase, show what chan
 - **Input:** `PlayerController` (`Assets/Scripts/PlayerController.cs`) is the only player controller, in both levels. It reads
   keyboard (Input Manager) + on-screen buttons. The buttons are `Assets/Prefabs/TouchControls.prefab` (`TouchButton` →
   static `TouchInput`). The old `Controls`, `PlayerMovement`, `animControl` and Standard Assets CrossPlatformInput were
-  removed. To rebuild the prefab and re-apply it to both levels, use the menu **Ruby Ammaser → Set Up Touch Controls**
-  (Edit mode only). The leftover `CROSS_PLATFORM_INPUT` / `MOBILE_INPUT` scripting defines are harmless.
+  removed. To rebuild the prefab and re-apply it to both levels, use the menu **Ruby Ammaser → Set Up Level UI**
+  (`Assets/Editor/TouchControlsSetup.cs`, Edit mode only). The leftover `CROSS_PLATFORM_INPUT` / `MOBILE_INPUT` scripting
+  defines are harmless.
+- **Pause:** `pausemenu` toggles on Escape (= Android Back), on the on-screen pause button (`TouchInput.ConsumePausePressed`),
+  and automatically when the app goes to the background (`OnApplicationPause`). Both levels use
+  `Assets/Prefabs/PauseMenu.prefab`, made from level 1's pause canvas. Its sorting order 20 is above TouchControls (10), so
+  the open menu blocks the game buttons. `PlayerController` ignores input while `Time.timeScale == 0`.
 - **Ground check:** contact normals on the player's Rigidbody2D (solid colliders below the player, triggers ignored). The `ground`
   tag is the **deadly** floor (`characterdestroy` loads `lost scene`). The `groundcheck` child collider has tag `groundT` in
   level 2, which lets it collect rubies.
@@ -49,11 +54,9 @@ All 9 scenes are enabled in flow order, with `OpeningScene` at index 0. To reset
 
 ## Known problems to fix
 Fixed so far: `UnityEditor` import, the two jump systems, keyboard-only animation, the GitHub plugin and `collab-proxy`, and
-CrossPlatformInput (replaced by `PlayerController` + `TouchControls`).
-1. `pausemenu.cs` uses `KeyCode.Escape`. On Android that's the Back button, which is fine to keep. Add an on-screen pause button.
-   **Level 2 (`GameScene 1`) has no pause menu at all**, so copy level 1's or make a prefab.
-2. The HUD and pause canvases still use Constant Pixel Size (800×600 reference unused). See Phase 3 step 11.
-3. `Assets/joystick/` (js.png, jsbg.png) isn't used by any scene. Keep it in case a joystick replaces the left/right buttons.
+CrossPlatformInput (replaced by `PlayerController` + `TouchControls`), the on-screen pause button, and the missing level 2 pause menu.
+1. The HUD and pause canvases still use Constant Pixel Size (800×600 reference unused). See Phase 3 step 11.
+2. `Assets/joystick/` (js.png, jsbg.png) isn't used by any scene. Keep it in case a joystick replaces the left/right buttons.
 
 ## Phases (do in order, checkpoint after each)
 
