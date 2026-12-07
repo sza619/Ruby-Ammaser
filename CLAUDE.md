@@ -55,7 +55,8 @@ All 9 scenes are enabled in flow order, with `OpeningScene` at index 0. To reset
 ## Known problems to fix
 Fixed so far: `UnityEditor` import, the two jump systems, keyboard-only animation, the GitHub plugin and `collab-proxy`, and
 CrossPlatformInput (replaced by `PlayerController` + `TouchControls`), the on-screen pause button, and the missing level 2 pause menu.
-1. The HUD and pause canvases still use Constant Pixel Size (800×600 reference unused). See Phase 3 step 11.
+1. Menu and pause-menu buttons are Unity's default 160×30 (in 960×540 reference units, about 4 mm tall on a phone). They may
+   be too small for fingers. Check this on the device in Phase 4.
 2. `Assets/joystick/` (js.png, jsbg.png) isn't used by any scene. Keep it in case a joystick replaces the left/right buttons.
 
 ## Phases (do in order, checkpoint after each)
@@ -72,13 +73,16 @@ CrossPlatformInput (replaced by `PlayerController` + `TouchControls`), the on-sc
 7. Play every scene in the editor and fix anything broken (missing scripts, sprite or animation issues, TextMeshPro essentials import).
 8. Commit: "Upgrade to Unity 6".
 
-### Phase 3: mobile gameplay
+### Phase 3: mobile gameplay (DONE Dec 2026)
 9. DONE: one player controller (`PlayerController`) + `TouchControls` prefab in both levels; touch and keyboard both work.
-10. Lay out the touch UI in game scenes: left/right (or joystick) at bottom-left, jump at bottom-right, pause at top-right.
-    Buttons at least about 15 mm, inside the safe area.
-11. Every Canvas: Canvas Scaler = *Scale With Screen Size*, reference 1920×1080, match 0.5. Check 16:9, 19.5:9 and 4:3.
-12. Lock orientation to Landscape Left/Right, set `Application.targetFrameRate = 60`, and pause on `OnApplicationPause`.
-13. Commit after each working piece.
+10. DONE: left/right at bottom-left, jump at bottom-right, pause at top-right, all inside a `SafeArea` panel.
+11. DONE, with a deliberate change. `TouchControls` uses reference 1920×1080, match 0.5. The original canvases (menus, HUD,
+    `PauseMenu`) were laid out for about 960×540 with Constant Pixel Size, so they use reference **960×540, match 0 (width)**.
+    That keeps them looking as designed, and the Help screen's side buttons at x = ±387 stay on-screen at 4:3. Each scene's UI
+    sits under a `SafeArea` child, and full-screen backgrounds stay outside it. Checked at 16:9, 20:9 and 4:3.
+    To re-apply, use the menu **Ruby Ammaser → Set Up Mobile Screen** (`Assets/Editor/MobileScreenSetup.cs`).
+12. DONE: landscape left/right only (Player Settings, set by Set Up Mobile Screen), 60 fps (`Assets/Scripts/GameSettings.cs`),
+    and pause on `OnApplicationPause` (`pausemenu`).
 
 ### Phase 4: Android build
 14. File → Build Settings: switch to Android and enable all 9 scenes in flow order.

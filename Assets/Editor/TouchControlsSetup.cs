@@ -82,19 +82,36 @@ public static class TouchControlsSetup
 
         root.AddComponent<GraphicRaycaster>();
 
+        // Buttons live under a SafeArea panel so they stay clear of notches and rounded corners.
+        var safe = CreateSafeArea(root.transform);
+
         // Sizes are in 1920x1080 reference pixels (~220 px ≈ 15 mm+ on a typical phone).
-        AddButton(root, "LeftButton", "Assets/characters/left.png", TouchButton.Action.Left,
+        AddButton(safe, "LeftButton", "Assets/characters/left.png", TouchButton.Action.Left,
             new Vector2(0, 0), new Vector2(190, 190), 220);
-        AddButton(root, "RightButton", "Assets/characters/right.png", TouchButton.Action.Right,
+        AddButton(safe, "RightButton", "Assets/characters/right.png", TouchButton.Action.Right,
             new Vector2(0, 0), new Vector2(450, 190), 220);
-        AddButton(root, "JumpButton", "Assets/characters/jump.png", TouchButton.Action.Jump,
+        AddButton(safe, "JumpButton", "Assets/characters/jump.png", TouchButton.Action.Jump,
             new Vector2(1, 0), new Vector2(-210, 210), 260);
-        AddButton(root, "PauseButton", "Assets/characters/pause.png", TouchButton.Action.Pause,
+        AddButton(safe, "PauseButton", "Assets/characters/pause.png", TouchButton.Action.Pause,
             new Vector2(1, 1), new Vector2(-120, -120), 150);
 
         var prefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
         Object.DestroyImmediate(root);
         return prefab;
+    }
+
+    // Full-screen child with a SafeArea component (used here and by MobileScreenSetup).
+    public static GameObject CreateSafeArea(Transform parent)
+    {
+        var go = new GameObject("SafeArea", typeof(RectTransform));
+        go.layer = LayerMask.NameToLayer("UI");
+        go.transform.SetParent(parent, false);
+        var rt = (RectTransform)go.transform;
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.offsetMin = rt.offsetMax = Vector2.zero;
+        go.AddComponent<SafeArea>();
+        return go;
     }
 
     static void AddButton(GameObject parent, string name, string spritePath, TouchButton.Action action,

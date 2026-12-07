@@ -8,7 +8,7 @@ using UnityEngine;
 public static class BuildScenesSetup
 {
     // OpeningScene must stay first (build index 0). Scripts load the others by name.
-    static readonly string[] ScenesInFlowOrder =
+    public static readonly string[] ScenesInFlowOrder =
     {
         "Assets/Scenes/OpeningScene.unity",
         "Assets/Scenes/MainMenu.unity",
