@@ -39,6 +39,11 @@ public class PlayerController : MonoBehaviour
     bool frozen;
 
     bool hasIsWalking, hasIsJumping, hasIsFalling;
+    readonly ContactPoint2D[] contacts = new ContactPoint2D[8];
+
+    // For PlayerVisual (squash and stretch).
+    public event System.Action Jumped;
+    public event System.Action<float> Landed; // fall speed
 
     public bool IsGrounded { get; private set; }
 
@@ -107,13 +112,17 @@ public class PlayerController : MonoBehaviour
         if (IsGrounded) lastGroundedTime = Time.time;
 
         // Landing: dust puff if we came down fast enough.
-        if (IsGrounded && !wasGrounded && previousVy <= -dustMinFallSpeed)
-            Fx.Dust(Feet);
+        if (IsGrounded && !wasGrounded)
+        {
+            if (previousVy <= -dustMinFallSpeed) Fx.Dust(Feet);
+            Landed?.Invoke(-previousVy);
+        }
 
         var velocity = rb.linearVelocity;
         if (Time.time >= controlLockUntil)
             velocity.x = horizontal * moveSpeed;
 
+        var platform = IsGrounded ? GroundPlatform() : null;
         bool jumpBuffered = Time.time - lastJumpPressedTime <= jumpBufferTime;
         bool canJump = Time.time - lastGroundedTime <= coyoteTime;
         if (!frozen && jumpBuffered && canJump)
@@ -125,6 +134,13 @@ public class PlayerController : MonoBehaviour
             IsGrounded = false;
             jumpRising = true;
             SFXscript.PlaySound("jumpsound");
+            Jumped?.Invoke();
+        }
+        else if (platform != null)
+        {
+            // Ride moving platforms smoothly instead of bouncing on them as they go down.
+            velocity.y = platform.Velocity.y;
+            velocity.x += platform.Velocity.x;
         }
         else if (jumpRising)
         {
@@ -150,6 +166,29 @@ public class PlayerController : MonoBehaviour
         lastGroundedTime = -1f;
     }
 
+    // The moving platform we are standing on, if any.
+    MovingPlatform GroundPlatform()
+    {
+        int n = rb.GetContacts(groundFilter, contacts);
+        for (int i = 0; i < n; i++)
+        {
+            var platform = contacts[i].collider.GetComponentInParent<MovingPlatform>();
+            if (platform != null) return platform;
+        }
+        return null;
+    }
+
+    // Bounce up (after stomping a ghost).
+    public void Bounce(float upSpeed)
+    {
+        var v = rb.linearVelocity;
+        v.y = upSpeed;
+        rb.linearVelocity = v;
+        jumpRising = true; // holding jump keeps the full bounce, letting go cuts it
+        lastGroundedTime = -1f;
+        Jumped?.Invoke();
+    }
+
     // Moves the player (respawn at a checkpoint).
     public void Teleport(Vector3 position)
     {
@@ -160,13 +199,20 @@ public class PlayerController : MonoBehaviour
         previousVy = 0f;
     }
 
-    // Stops all input (level finished, or out of hearts).
+    // Stops all input (level finished, out of hearts, respawning).
     public void Freeze()
     {
         frozen = true;
         horizontal = 0f;
         controlLockUntil = float.MaxValue;
         rb.linearVelocity = new Vector2(0f, Mathf.Min(rb.linearVelocity.y, 0f));
+    }
+
+    public void Unfreeze()
+    {
+        frozen = false;
+        controlLockUntil = 0f;
+        lastJumpPressedTime = -1f;
     }
 
     void Face(bool right)

@@ -10,6 +10,7 @@ public static class GameBootstrap
     {
         GameAudio.Create();
         ScreenFader.Create();
+        FpsCounter.CreateIfDevelopment();
         SceneManager.sceneLoaded -= OnSceneLoaded;
         SceneManager.sceneLoaded += OnSceneLoaded;
     }
@@ -19,6 +20,9 @@ public static class GameBootstrap
         // A level is any scene with the player in it.
         if (Object.FindAnyObjectByType<PlayerController>() != null && Object.FindAnyObjectByType<LevelManager>() == null)
             new GameObject("LevelManager").AddComponent<LevelManager>();
+
+        if (scene.name == "MainMenu")
+            SettingsPanel.AddButton();
 
         // "Level complete" banner on the screens shown after a level.
         if (scene.name == "level 2 text scene" || scene.name == "won scene")

@@ -8,10 +8,12 @@ public class GameAudio : MonoBehaviour
 {
     const string MusicKey = "musicVolume";
     const string SfxKey = "sfxVolume";
-    const string MusicResource = "MainMenusound"; // Assets/Resources/MainMenusound.wav (the game's only music)
+    const string MusicResource = "MainMenusound"; // Assets/Resources/MainMenusound.wav: menus (and levels, until LevelMusic exists)
+    const string LevelMusicResource = "LevelMusic"; // optional: put LevelMusic.wav/.ogg in Assets/Resources for the levels
 
     static GameAudio instance;
     AudioSource music, sfx;
+    AudioClip menuMusic, levelMusic;
     AudioClip pickup, fake, hurt, checkpoint;
 
     public static float MusicVolume
@@ -20,7 +22,7 @@ public class GameAudio : MonoBehaviour
         set
         {
             PlayerPrefs.SetFloat(MusicKey, Mathf.Clamp01(value));
-            if (instance != null) instance.music.volume = MusicVolume;
+            if (instance != null && !instance.fading) instance.music.volume = MusicVolume;
         }
     }
 
@@ -58,7 +60,9 @@ public class GameAudio : MonoBehaviour
         music.loop = true;
         music.playOnAwake = false;
         music.volume = MusicVolume;
-        music.clip = Resources.Load<AudioClip>(MusicResource);
+        menuMusic = Resources.Load<AudioClip>(MusicResource);
+        levelMusic = Resources.Load<AudioClip>(LevelMusicResource); // null if not added yet
+        music.clip = menuMusic;
 
         sfx = gameObject.AddComponent<AudioSource>();
         sfx.playOnAwake = false;
@@ -87,8 +91,37 @@ public class GameAudio : MonoBehaviour
             src.enabled = false;
         }
 
-        if (music.clip != null && !music.isPlaying)
-            music.Play();
+        // Levels use LevelMusic if it exists; everything else uses the menu track.
+        bool isLevel = Progress.IndexOf(scene.name) >= 0;
+        var wanted = isLevel && levelMusic != null ? levelMusic : menuMusic;
+        if (wanted == null) return;
+        if (music.clip != wanted && music.isPlaying) StartCoroutine(CrossFade(wanted));
+        else
+        {
+            music.clip = wanted;
+            if (!music.isPlaying) music.Play();
+        }
+    }
+
+    bool fading;
+
+    System.Collections.IEnumerator CrossFade(AudioClip next)
+    {
+        fading = true;
+        for (float t = 0f; t < 0.4f; t += Time.unscaledDeltaTime)
+        {
+            music.volume = MusicVolume * (1f - t / 0.4f);
+            yield return null;
+        }
+        music.clip = next;
+        music.Play();
+        for (float t = 0f; t < 0.6f; t += Time.unscaledDeltaTime)
+        {
+            music.volume = MusicVolume * (t / 0.6f);
+            yield return null;
+        }
+        music.volume = MusicVolume;
+        fading = false;
     }
 
     // Short sound effects generated in code (no extra audio files needed).

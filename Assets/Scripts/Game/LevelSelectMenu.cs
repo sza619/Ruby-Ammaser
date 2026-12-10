@@ -51,11 +51,20 @@ public class LevelSelectMenu : MonoBehaviour
             return;
         }
 
-        UiKit.Stars(card, new Vector2(0f, 22f), 38f, Progress.GetStars(index));
+        UiKit.Stars(card, new Vector2(0f, 28f), 38f, Progress.GetStars(index));
         int best = Progress.GetBest(index);
-        string bestText = best < 0 ? "Not finished yet" : $"Best: {best} / {Progress.GetTotal(index)} rubies";
-        UiKit.Text(card, bestText, 17f, new Vector2(0f, -22f), new Vector2(220f, 30f), Color.white);
-        UiKit.Button(card, "PLAY", new Vector2(0f, -70f), new Vector2(150f, 50f), () => RunState.StartLevel(level.scene));
+        string bestText = best < 0
+            ? $"Need {level.required} rubies"
+            : $"Best: {best} / {Progress.GetTotal(index)} rubies";
+        UiKit.Text(card, bestText, 16f, new Vector2(0f, -8f), new Vector2(220f, 24f), Color.white);
+        if (best >= 0)
+        {
+            string extra = $"Time {Progress.FormatTime(Progress.GetBestTime(index))}";
+            if (Progress.GetSecretTotal(index) > 0)
+                extra += $"   Secrets {Progress.GetSecrets(index)}/{Progress.GetSecretTotal(index)}";
+            UiKit.Text(card, extra, 14f, new Vector2(0f, -30f), new Vector2(220f, 22f), new Color(1f, 1f, 1f, 0.8f));
+        }
+        UiKit.Button(card, "PLAY", new Vector2(0f, -72f), new Vector2(150f, 48f), () => RunState.StartLevel(level.scene));
     }
 
     void Update()

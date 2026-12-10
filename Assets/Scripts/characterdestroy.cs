@@ -8,9 +8,15 @@ public class characterdestroy : MonoBehaviour
     const float PitMinWidth = 20f;
 
     PlayerHealth health;
+    PlayerController controller;
+    Rigidbody2D rb;
+    Collider2D body;
 
     void Awake()
     {
+        controller = GetComponent<PlayerController>();
+        rb = GetComponent<Rigidbody2D>();
+        body = GetComponent<Collider2D>();
         health = GetComponent<PlayerHealth>();
         if (health == null) health = gameObject.AddComponent<PlayerHealth>();
     }
@@ -22,7 +28,27 @@ public class characterdestroy : MonoBehaviour
     void Touch(Collider2D other)
     {
         if (!other.CompareTag("ground")) return;
+
+        // Landing on a ghost from above stomps it instead of hurting.
+        var ghost = other.GetComponent<GhostPatrol>();
+        if (ghost != null && !health.IsDead && IsAbove(other))
+        {
+            ghost.Stomp();
+            controller.Bounce(controller.jumpSpeed * 0.8f);
+            camfollow.ShakeMain(0.1f, 0.15f);
+            Haptics.Pulse(30);
+            SFXscript.PlaySound("spidersound");
+            return;
+        }
+
         bool pit = other.bounds.size.x >= PitMinWidth;
         health.Hurt(other.bounds.center, fell: pit);
+    }
+
+    // Our feet are near the top of the other collider and we are not going up.
+    bool IsAbove(Collider2D other)
+    {
+        if (body == null || rb == null) return false;
+        return rb.linearVelocity.y <= 0.5f && body.bounds.min.y >= other.bounds.center.y;
     }
 }

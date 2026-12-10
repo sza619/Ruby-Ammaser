@@ -14,7 +14,7 @@ public class pausemenu : MonoBehaviour
         if (pausemenuUI != null)
         {
             // Music / sound sliders under the Resume and Menu buttons.
-            UiKit.VolumeSliders(pausemenuUI.transform, new Vector2(0f, -115f), 300f);
+            UiKit.VolumeSliders(pausemenuUI.transform, new Vector2(0f, -135f), 300f);
             pausemenuUI.SetActive(false);
         }
     }

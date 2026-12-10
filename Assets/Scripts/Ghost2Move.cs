@@ -1,20 +1,8 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
-
-public class Ghost2Move : MonoBehaviour
+﻿// Level 2 ghost guarding the door, x 241-249 (kept from the original script as defaults).
+public class Ghost2Move : GhostPatrol
 {
-    float dirX, movespeed = 1f;
-    bool moveRight = true;
-    void FixedUpdate()
+    protected override void Defaults(out float minX, out float maxX, out float speed)
     {
-        if (transform.position.x > 249f)
-            moveRight = false;
-        if (transform.position.x < 241f)
-            moveRight = true;
-        if (moveRight)
-            transform.position = new Vector2(transform.position.x + movespeed * Time.deltaTime, transform.position.y);
-        else
-            transform.position = new Vector2(transform.position.x - movespeed * Time.deltaTime, transform.position.y);
+        minX = 241f; maxX = 249f; speed = 1f;
     }
 }

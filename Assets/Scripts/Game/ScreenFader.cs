@@ -41,6 +41,22 @@ public class ScreenFader : MonoBehaviour
 
     public static void FadeAndLoad(string sceneName) => instance.StartCoroutine(instance.FadeOutAndLoad(sceneName));
 
+    // Quick fade to black, run `middle` (e.g. move the player), fade back. Used for checkpoint respawns.
+    public static void FadeThrough(System.Action middle, System.Action done = null)
+    {
+        if (instance == null) { middle(); done?.Invoke(); return; }
+        instance.StartCoroutine(instance.Through(middle, done));
+    }
+
+    IEnumerator Through(System.Action middle, System.Action done)
+    {
+        yield return Fade(1f, 0.2f);
+        middle();
+        yield return new WaitForSecondsRealtime(0.05f);
+        yield return Fade(0f, 0.25f);
+        done?.Invoke();
+    }
+
     void Awake() => SceneManager.sceneLoaded += OnSceneLoaded;
     void OnDestroy() => SceneManager.sceneLoaded -= OnSceneLoaded;
 

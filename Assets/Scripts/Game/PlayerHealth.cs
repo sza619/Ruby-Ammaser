@@ -1,11 +1,11 @@
 using System.Collections;
 using UnityEngine;
 
-// 3 hearts instead of an instant "lost" screen. Added to the player at runtime by LevelManager.
+// 3 hearts instead of an instant "lost" screen. Added to the player at runtime (characterdestroy / LevelManager).
 // - Touching a hazard (tag "ground": cacti, spiders, ghosts, spiky platforms) costs a heart and knocks
 //   the player back, then they blink and can't be hurt for a moment.
-// - Falling into the pit costs a heart and puts the player back at the last checkpoint.
-// - No hearts left: the "lost scene".
+// - Falling into the pit costs a heart, the screen fades and the player is back at the last checkpoint.
+// - No hearts left: a short pause, then the "lost scene".
 [RequireComponent(typeof(PlayerController))]
 public class PlayerHealth : MonoBehaviour
 {
@@ -17,29 +17,32 @@ public class PlayerHealth : MonoBehaviour
     public event System.Action<int> HeartsChanged;
 
     PlayerController controller;
-    SpriteRenderer sr;
+    PlayerVisual visual;
     Vector3 respawnPoint;
     float invulnerableUntil;
+    bool respawning;
 
     void Awake()
     {
         controller = GetComponent<PlayerController>();
-        sr = GetComponent<SpriteRenderer>();
         Hearts = maxHearts;
         respawnPoint = transform.position;
     }
+
+    void Start() => visual = PlayerVisual.Attach(controller);
 
     public void SetCheckpoint(Vector3 position) => respawnPoint = position;
 
     // hazard: what hurt us (for the knockback direction). fell: true for the pit / falling off the level.
     public void Hurt(Vector3 hazard, bool fell)
     {
-        if (IsDead) return;
+        if (IsDead || respawning) return;
         if (!fell && Time.time < invulnerableUntil) return;
 
         Hearts = Mathf.Max(0, Hearts - 1);
         HeartsChanged?.Invoke(Hearts);
         camfollow.ShakeMain(0.3f, 0.35f);
+        Haptics.Pulse(60);
 
         if (Hearts == 0)
         {
@@ -52,35 +55,48 @@ public class PlayerHealth : MonoBehaviour
 
         GameAudio.PlayHurt();
         invulnerableUntil = Time.time + invulnerableTime;
-        StopCoroutine(nameof(Blink));
-        StartCoroutine(nameof(Blink));
 
         if (fell)
         {
-            controller.Teleport(respawnPoint);
-            camfollow.SnapMain();
+            respawning = true;
+            controller.Freeze();
+            ScreenFader.FadeThrough(() =>
+            {
+                controller.Teleport(respawnPoint);
+                camfollow.SnapMain();
+            }, () =>
+            {
+                respawning = false;
+                controller.Unfreeze();
+                invulnerableUntil = Time.time + invulnerableTime;
+                StopCoroutine(nameof(Blink));
+                StartCoroutine(nameof(Blink));
+            });
         }
         else
         {
             float away = transform.position.x >= hazard.x ? 1f : -1f;
             controller.Knockback(new Vector2(away * 6f, 7f));
+            StopCoroutine(nameof(Blink));
+            StartCoroutine(nameof(Blink));
         }
     }
 
     IEnumerator LoseAfterDelay()
     {
-        yield return new WaitForSeconds(0.6f);
+        yield return new WaitForSeconds(0.9f);
         SceneFlow.Load("lost scene");
     }
 
     IEnumerator Blink()
     {
-        if (sr == null) yield break;
+        bool on = true;
         while (Time.time < invulnerableUntil)
         {
-            sr.enabled = !sr.enabled;
+            on = !on;
+            if (visual != null) visual.SetVisible(on);
             yield return new WaitForSeconds(0.08f);
         }
-        sr.enabled = true;
+        if (visual != null) visual.SetVisible(true);
     }
 }

@@ -58,7 +58,7 @@ or after 3 s (`togamescene1`). To remove the stray `walk_000` and give each play
 ### Game features (Dec 2026, step 2)
 Most of these set themselves up **at runtime**, so the level scenes barely change. `GameBootstrap` (`Assets/Scripts/Game/`)
 creates `GameAudio` (music + volume, kept across scenes) and `ScreenFader` (fades, used by `SceneFlow.Load`), and adds a
-`LevelManager` to any scene that has a `PlayerController`. `LevelManager` adds `PlayerHealth` (3 hearts) + `HeartsHud`,
+`LevelManager` to any scene that has a `PlayerController`. `LevelManager` adds `PlayerHealth` (3 hearts) + `GameHud` (hearts, ruby goal, timer),
 places 2 `Checkpoint` flags on still `forJumping` platforms (unless the level already has some), adds `rubyscript` to every
 `CorrectRuby` object (the help text says some obstacles are secretly rubies) and `FakeRuby` to every `WrongRuby` object, and builds
 the `ParallaxLayer`s (the level's camera-child background, plus two layers of hills drawn in code). It also records stars and the best score in
@@ -66,7 +66,25 @@ the `ParallaxLayer`s (the level's camera-child background, plus two layers of hi
 collider (the pit floor) sends the player back to the last checkpoint, and other hazards knock the player back. `camfollow` is smooth, looks ahead, stays
 inside the level and shakes. Sprites and sound effects are generated in code (`ProcArt`, `GameAudio.Synth`), so they need no new asset files.
 The menu **Ruby Ammaser → Set Up Game Features** (`Assets/Editor/GameFeaturesSetup.cs`) does the saved parts: it runs Fix Level Flow,
-creates `LevelSelect.unity`, makes MainMenu's Start button open it, and tags each `defectruby` as `WrongRuby`.
+creates `LevelSelect.unity`, makes MainMenu's Start button open it, tags each `defectruby` as `WrongRuby`, moves level 2's start
+to the left end, makes level 2's 9 untagged rubies real, marks the highest ruby per level `secret`, spaces out the pause menu,
+adds invisible `TouchArea`s to small menu buttons, and sets the app icon and splash from `Assets/Branding/`.
+
+Step 3 (Dec 2026) additions:
+- **Ruby counts:** they match the help text. Level 1 has 10 rubies and needs 7; level 2 has 20 and needs 15. The quotas are in
+  `Progress.Levels`, the door stays locked until the quota is met, and the counts include the obstacles tagged `CorrectRuby`.
+- **Stars:** 1 for meeting the quota, 3 for every ruby, 2 halfway between. `Progress` has a save version and a `Migrate()` step.
+- **Player feel:** `PlayerVisual` (a child sprite) does squash, stretch and the hurt blink. The player's own SpriteRenderer is
+  hidden, but the Animator still drives it.
+- **Moving things:** `MovingPlatform` moves a kinematic Rigidbody2D and the player rides it. Ghosts (`GhostPatrol`) can be stomped.
+  The platform, spider and ghost ranges are now Inspector fields, and their defaults are the old hard-coded values.
+- **Level timer and tutorial:** each level is timed and the best time is saved. `TutorialHints` shows hints in level 1 until it
+  has been finished once.
+- **Feedback:** `Haptics` gives Android vibrations, and they can be turned off in Settings. Respawns fade through black.
+- **Menus and HUD:** the main menu gets a Settings panel (`SettingsPanel`). The HUD shows a ruby icon next to the score.
+  `FpsCounter` appears only in Development Builds.
+- **Level music:** levels play `Resources/LevelMusic` if it exists, otherwise the menu track.
+- **Docs:** `docs/device-testing.md`, plus `docs/privacy-policy.md` and `.html` (to be hosted somewhere for Google Play).
 
 All 10 scenes are enabled in flow order, with `OpeningScene` at index 0. To reset the list, use the menu
 **Ruby Ammaser → Set Build Scenes** (`Assets/Editor/BuildScenesSetup.cs`).
@@ -76,12 +94,10 @@ Fixed so far: `UnityEditor` import, the two jump systems, keyboard-only animatio
 CrossPlatformInput (replaced by `PlayerController` + `TouchControls`), the on-screen pause button, and the missing level 2 pause menu.
 1. Menu and pause-menu buttons are Unity's default 160×30 (in 960×540 reference units, about 4 mm tall on a phone). They may
    be too small for fingers. Check this on the device in Phase 4.
-2. Level 2's player starts at x ≈ 248, right next to the `Vdoor` at x ≈ 254 (level 1's player starts at x ≈ -8). This
-   looks like a leftover from testing. Ask the owner before moving it.
-3. Level 2 has 9 untagged rubies with **solid** colliders and no script. They do nothing and may be used as stepping stones.
-   Ask the owner before making them fake rubies (`WrongRuby` makes them triggers).
-4. The help text says you need 7 gems to pass level 1 and 15 in level 2. Nothing enforces this.
-5. `Assets/joystick/` (js.png, jsbg.png) isn't used by any scene. Keep it in case a joystick replaces the left/right buttons.
+   The fix so far: invisible touch areas of at least 220×64 (see Set Up Game Features). Check them on the device.
+2. The secret rubies are just the highest ruby in each level. Move them somewhere properly hidden.
+3. Level 3 is planned. The owner is making the art.
+4. `Assets/joystick/` (js.png, jsbg.png) isn't used by any scene. Keep it in case a joystick replaces the left/right buttons.
 
 ## Phases (do in order, checkpoint after each)
 
@@ -109,7 +125,7 @@ CrossPlatformInput (replaced by `PlayerController` + `TouchControls`), the on-sc
     and pause on `OnApplicationPause` (`pausemenu`).
 
 ### Phase 4: Android build
-14. File → Build Settings: switch to Android and enable all 9 scenes in flow order.
+14. File → Build Settings: switch to Android and enable all 10 scenes in flow order.
 15. Player Settings:
     - Company name and Product name "Ruby Ammaser"
     - **Package name**: ask the owner (e.g. `com.<name>.rubyammaser`); it can never change after publishing

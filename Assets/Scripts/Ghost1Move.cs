@@ -1,20 +1,8 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
-
-public class Ghost1Move : MonoBehaviour
+﻿// Level 2 ghost near x 166-175 (kept from the original script as defaults).
+public class Ghost1Move : GhostPatrol
 {
-    float dirX, movespeed = 2f;
-    bool moveRight = true;
-    void FixedUpdate()
+    protected override void Defaults(out float minX, out float maxX, out float speed)
     {
-        if (transform.position.x > 175f)
-            moveRight = false;
-        if (transform.position.x < 166f)
-            moveRight = true;
-        if (moveRight)
-            transform.position = new Vector2(transform.position.x + movespeed * Time.deltaTime, transform.position.y);
-        else
-            transform.position = new Vector2(transform.position.x - movespeed * Time.deltaTime, transform.position.y);
+        minX = 166f; maxX = 175f; speed = 2f;
     }
 }

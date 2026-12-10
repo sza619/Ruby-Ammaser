@@ -4,21 +4,33 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 // Added at runtime to every level (any scene with a PlayerController) by GameBootstrap. It:
-// - gives the player 3 hearts (PlayerHealth) and shows them (HeartsHud),
+// - gives the player 3 hearts (PlayerHealth) and shows them with the goal and timer (GameHud),
 // - places checkpoint flags if the level has none,
 // - makes CorrectRuby objects collectable and WrongRuby objects fake rubies,
 // - builds the layered, scrolling background,
 // - catches a player who falls below the level,
-// - works out stars and best score when the level is finished.
+// - keeps the door locked until the player has the rubies the level needs (Progress.Levels),
+// - times the level, counts secret rubies, shows tutorial hints in level 1,
+// - works out stars, best score and best time when the level is finished.
 public class LevelManager : MonoBehaviour
 {
     public static LevelManager Instance { get; private set; }
 
     public int LevelIndex { get; private set; }
     public int TotalRubies { get; private set; }
+    public int Required { get; private set; }
+    public int SecretTotal { get; private set; }
+    public int SecretsFound { get; private set; }
+    public float Elapsed { get; private set; }
+    public bool DoorOpen => Collected >= Required;
 
     PlayerController player;
     PlayerHealth health;
+    GameObject door;
+    SpriteRenderer doorSprite;
+    Color doorColor;
+    bool doorWasOpen;
+    float lockedMessageUntil;
     float killY;
     bool finished;
 
@@ -37,27 +49,68 @@ public class LevelManager : MonoBehaviour
         health = player.GetComponent<PlayerHealth>();
         if (health == null) health = player.gameObject.AddComponent<PlayerHealth>();
 
-        SetUpRubies();
-        TotalRubies = FindObjectsByType<rubyscript>(FindObjectsSortMode.None)
-            .Where(r => !r.CompareTag("WrongRuby"))
-            .Sum(r => Mathf.Max(0, r.rubyval));
+        var deceivers = SetUpRubies();
+        var rubies = FindObjectsByType<rubyscript>(FindObjectsSortMode.None).Where(r => !r.CompareTag("WrongRuby")).ToList();
+        TotalRubies = rubies.Sum(r => Mathf.Max(0, r.rubyval));
+        SecretTotal = rubies.Count(r => r.secret);
+        Required = Mathf.Min(Progress.Required(LevelIndex), TotalRubies);
         killY = LowestSolidY() - 4f;
+
+        door = GameObject.FindGameObjectWithTag("door") ?? GameObject.FindGameObjectWithTag("Vdoor");
+        if (door != null)
+        {
+            doorSprite = door.GetComponent<SpriteRenderer>();
+            if (doorSprite != null) doorColor = doorSprite.color;
+        }
+
+        if (LevelIndex == 0 && PlayerPrefs.GetInt("tutorialDone", 0) == 0)
+            TutorialHints.Create(player, door, deceivers);
     }
 
     void Start()
     {
-        HeartsHud.Create(health);
+        GameHud.Create(health, this);
         if (FindObjectsByType<Checkpoint>(FindObjectsSortMode.None).Length == 0)
             PlaceCheckpoints();
         BuildParallax();
+        doorWasOpen = !DoorOpen; // force the first door update
     }
 
     void Update()
     {
+        if (!finished && !health.IsDead) Elapsed += Time.deltaTime;
+
         // Fell through a gap with no pit floor under it.
         if (!finished && player.transform.position.y < killY)
             health.Hurt(player.transform.position, fell: true);
+
+        UpdateDoor();
     }
+
+    // Locked door is dark; it lights up with a sparkle once enough rubies are collected.
+    void UpdateDoor()
+    {
+        bool open = DoorOpen;
+        if (open == doorWasOpen) return;
+        doorWasOpen = open;
+        if (doorSprite != null) doorSprite.color = open ? doorColor : doorColor * new Color(0.45f, 0.45f, 0.5f, 1f);
+        if (open && door != null && Time.timeSinceLevelLoad > 0.5f)
+        {
+            Fx.Sparkle(doorSprite != null ? doorSprite.bounds.center : door.transform.position, Fx.RubyRed, 20);
+            GameAudio.PlayCheckpoint();
+        }
+    }
+
+    public void ShowDoorLocked(Vector3 at)
+    {
+        if (Time.time < lockedMessageUntil) return;
+        lockedMessageUntil = Time.time + 1.5f;
+        int missing = Required - Collected;
+        Fx.FloatingText(at + Vector3.up * 1.5f, $"Need {missing} more {(missing == 1 ? "ruby" : "rubies")}!", Color.white);
+        Haptics.Pulse(20);
+    }
+
+    public void SecretFound() => SecretsFound++;
 
     // Called by DoorExit when the player reaches the door.
     public void Finish()
@@ -66,20 +119,26 @@ public class LevelManager : MonoBehaviour
         finished = true;
         player.Freeze();
         int collected = Collected;
-        int stars = Progress.StarsFor(collected, TotalRubies);
-        bool newBest = Progress.Record(LevelIndex, collected, TotalRubies, stars);
+        int stars = Progress.StarsFor(collected, TotalRubies, Required);
+        var record = Progress.Save(LevelIndex, collected, TotalRubies, stars, Elapsed, SecretsFound, SecretTotal);
+        if (LevelIndex == 0) { PlayerPrefs.SetInt("tutorialDone", 1); PlayerPrefs.Save(); }
         RunState.LastResult = new RunState.Result
         {
-            level = LevelIndex, collected = collected, total = TotalRubies, stars = stars, newBest = newBest,
+            level = LevelIndex, collected = collected, total = TotalRubies, stars = stars,
+            newBest = record.newBestRubies, time = Elapsed, newBestTime = record.newBestTime,
+            secrets = SecretsFound, secretTotal = SecretTotal,
         };
     }
 
-    void SetUpRubies()
+    // Returns the obstacles that turned out to be rubies (for the tutorial hints).
+    List<GameObject> SetUpRubies()
     {
+        var deceivers = new List<GameObject>();
         // The help screen says some obstacles are secretly rubies: anything tagged CorrectRuby gives points.
         foreach (var go in GameObject.FindGameObjectsWithTag("CorrectRuby"))
         {
             if (go.GetComponent<rubyscript>() != null) continue;
+            if (!go.name.StartsWith("Ruby")) deceivers.Add(go);
             if (go.GetComponent<Collider2D>() == null) go.AddComponent<CircleCollider2D>().isTrigger = true;
             go.AddComponent<rubyscript>();
         }
@@ -90,6 +149,7 @@ public class LevelManager : MonoBehaviour
             if (real != null) Destroy(real); // can't be both
             if (go.GetComponent<FakeRuby>() == null) go.AddComponent<FakeRuby>();
         }
+        return deceivers;
     }
 
     float LowestSolidY()
@@ -108,7 +168,6 @@ public class LevelManager : MonoBehaviour
     // still platform (tag forJumping, not moving, not deadly).
     void PlaceCheckpoints()
     {
-        var door = GameObject.FindGameObjectWithTag("door") ?? GameObject.FindGameObjectWithTag("Vdoor");
         var platforms = GameObject.FindGameObjectsWithTag("forJumping")
             .Where(p => p.GetComponentInParent<MovingPlatform>() == null)
             .Select(p => p.GetComponent<Collider2D>())

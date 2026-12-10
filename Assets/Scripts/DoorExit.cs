@@ -8,12 +8,19 @@ public abstract class DoorExit : MonoBehaviour
     protected abstract string NextScene { get; }
 
     void OnCollisionEnter2D(Collision2D collision) => TryExit(collision.gameObject);
+    void OnCollisionStay2D(Collision2D collision) => TryExit(collision.gameObject); // pushing on a locked door
     void OnTriggerEnter2D(Collider2D other) => TryExit(other.gameObject);
 
     void TryExit(GameObject other)
     {
         if (SceneFlow.IsLoading || !other.CompareTag(DoorTag)) return;
-        if (LevelManager.Instance != null) LevelManager.Instance.Finish(); // stars, best score
+        var level = LevelManager.Instance;
+        if (level != null)
+        {
+            // The door stays shut until the player has the rubies the level asks for.
+            if (!level.DoorOpen) { level.ShowDoorLocked(other.transform.position); return; }
+            level.Finish(); // stars, best score, best time
+        }
         OnExit();
         SceneFlow.Load(NextScene);
     }

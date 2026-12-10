@@ -11,14 +11,18 @@ public static class ResultsBanner
         RunState.LastResult = null; // show once
 
         var safe = UiKit.Canvas("ResultsBanner", 30);
-        var panel = UiKit.Image(safe, "Banner", ProcArt.Rounded, Vector2.zero, new Vector2(520f, 86f), UiKit.Panel).rectTransform;
+        var panel = UiKit.Image(safe, "Banner", ProcArt.Rounded, Vector2.zero, new Vector2(560f, 110f), UiKit.Panel).rectTransform;
         panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 1f);
-        panel.anchoredPosition = new Vector2(0f, -58f);
+        panel.anchoredPosition = new Vector2(0f, -70f);
 
         string title = r.level >= 0 ? Progress.Levels[r.level].title.ToUpper() + " COMPLETE" : "LEVEL COMPLETE";
-        UiKit.Text(panel, title, 24f, new Vector2(-110f, 16f), new Vector2(280f, 34f), Color.white);
-        UiKit.Text(panel, $"{r.collected} / {r.total} rubies" + (r.newBest ? "   NEW BEST!" : ""), 18f,
-            new Vector2(-110f, -18f), new Vector2(280f, 30f), r.newBest ? UiKit.Gold : Color.white);
-        UiKit.Stars(panel, new Vector2(150f, 0f), 46f, r.stars);
+        UiKit.Text(panel, title, 24f, new Vector2(-110f, 30f), new Vector2(300f, 34f), Color.white);
+        UiKit.Text(panel, $"{r.collected} / {r.total} rubies" + (r.newBest ? "  NEW BEST!" : ""), 17f,
+            new Vector2(-110f, 2f), new Vector2(300f, 26f), r.newBest ? UiKit.Gold : Color.white);
+        string extra = $"Time {Progress.FormatTime(r.time)}" + (r.newBestTime ? "  NEW RECORD!" : "");
+        if (r.secretTotal > 0) extra += $"   Secrets {r.secrets} / {r.secretTotal}";
+        UiKit.Text(panel, extra, 15f, new Vector2(-110f, -28f), new Vector2(300f, 26f),
+            r.newBestTime ? UiKit.Gold : Color.white);
+        UiKit.Stars(panel, new Vector2(160f, 0f), 46f, r.stars);
     }
 }
