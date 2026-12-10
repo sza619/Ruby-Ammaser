@@ -1,8 +1,9 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Loads a scene at most once per scene: a door touched twice in one frame (or a tap plus a button
-// click) no longer starts two loads. The guard clears itself when the next scene has loaded.
+// Every scene change goes through here: it fades the screen out and in, and loads a scene at most
+// once (a door touched twice in one frame, or a tap plus a button click, no longer starts two loads).
+// The guard clears itself when the next scene has loaded.
 public static class SceneFlow
 {
     static bool loading;
@@ -13,8 +14,8 @@ public static class SceneFlow
     {
         if (loading) return;
         loading = true;
-        Time.timeScale = 1f;
-        SceneManager.LoadScene(sceneName);
+        if (ScreenFader.Exists) ScreenFader.FadeAndLoad(sceneName);
+        else SceneManager.LoadScene(sceneName);
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -25,5 +26,9 @@ public static class SceneFlow
         SceneManager.sceneLoaded += OnSceneLoaded;
     }
 
-    static void OnSceneLoaded(Scene scene, LoadSceneMode mode) => loading = false;
+    static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        loading = false;
+        Time.timeScale = 1f; // never start a scene paused
+    }
 }

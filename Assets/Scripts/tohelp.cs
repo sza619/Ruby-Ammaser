@@ -7,6 +7,6 @@ public class tohelp : MonoBehaviour
     // Start is called before the first frame update
     public void Tohelp()
     {
-        SceneManager.LoadScene("HelpMenu");
+        SceneFlow.Load("HelpMenu");
     }
 }

@@ -17,14 +17,11 @@ public class SFXscript : MonoBehaviour
         audioSrc = GetComponent<AudioSource>();
     }
 
-    
-    void Update()
-    {
-        
-    }
 
     public static void PlaySound (string clip)
     {
+        if (audioSrc == null) return;
+        audioSrc.volume = GameAudio.SfxVolume; // "Sound" slider
         switch(clip)
         {
             case "cactussound":

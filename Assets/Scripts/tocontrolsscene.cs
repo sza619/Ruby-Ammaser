@@ -6,6 +6,6 @@ public class tocontrolsscene : MonoBehaviour
 {
     public void tocontrols()
     {
-        SceneManager.LoadScene("HelpMenu2");
+        SceneFlow.Load("HelpMenu2");
     }
 }

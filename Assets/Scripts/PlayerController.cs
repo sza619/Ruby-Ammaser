@@ -15,26 +15,47 @@ public class PlayerController : MonoBehaviour
     public float coyoteTime = 0.1f;
     [Tooltip("A jump pressed this long before landing still happens.")]
     public float jumpBufferTime = 0.1f;
+    [Tooltip("Releasing jump while still rising multiplies the upward speed by this (shorter hop).")]
+    [Range(0.1f, 1f)] public float jumpCutMultiplier = 0.5f;
+
+    [Header("Landing dust")]
+    [Tooltip("Falling at least this fast when landing makes a dust puff.")]
+    public float dustMinFallSpeed = 4f;
 
     Rigidbody2D rb;
     Animator anim;
     SpriteRenderer sr;
+    Collider2D body;
     ContactFilter2D groundFilter;
 
     float horizontal;
+    bool jumpHeld;
+    bool jumpRising;
     float lastGroundedTime = -1f;
     float lastJumpPressedTime = -1f;
     float jumpLockUntil;
+    float controlLockUntil;
+    float previousVy;
+    bool frozen;
 
     bool hasIsWalking, hasIsJumping, hasIsFalling;
 
     public bool IsGrounded { get; private set; }
+
+    // +1 facing right, -1 facing left. Used by the camera's look-ahead.
+    public float Facing { get; private set; } = 1f;
+
+    public float HorizontalInput => horizontal;
+
+    // Bottom centre of the player's collider (where dust appears).
+    public Vector3 Feet => body != null ? new Vector3(body.bounds.center.x, body.bounds.min.y) : transform.position;
 
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         anim = GetComponent<Animator>();
         sr = GetComponent<SpriteRenderer>();
+        body = GetComponent<Collider2D>();
 
         // "Grounded" = touching a solid collider below us (contact normal pointing up, 45°-135°).
         // Works for every platform without tags or layers; triggers such as rubies don't count.
@@ -55,11 +76,13 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
-        // Paused (Time.timeScale = 0): ignore input so nothing is queued for when the game resumes.
-        if (Time.timeScale == 0f)
+        // Paused (Time.timeScale = 0) or frozen: ignore input so nothing is queued for later.
+        if (Time.timeScale == 0f || frozen)
         {
             horizontal = 0f;
+            jumpHeld = false;
             TouchInput.ConsumeJumpPressed();
+            if (frozen) UpdateAnimator();
             return;
         }
 
@@ -69,6 +92,7 @@ public class PlayerController : MonoBehaviour
         bool jumpPressed = TouchInput.ConsumeJumpPressed();
         if (Input.GetButtonDown("Jump") || jumpPressed)
             lastJumpPressedTime = Time.time;
+        jumpHeld = Input.GetButton("Jump") || TouchInput.JumpHeld || jumpPressed;
 
         if (horizontal > 0.01f) Face(right: true);
         else if (horizontal < -0.01f) Face(right: false);
@@ -78,29 +102,76 @@ public class PlayerController : MonoBehaviour
 
     void FixedUpdate()
     {
+        bool wasGrounded = IsGrounded;
         IsGrounded = Time.time >= jumpLockUntil && rb.IsTouching(groundFilter);
         if (IsGrounded) lastGroundedTime = Time.time;
 
+        // Landing: dust puff if we came down fast enough.
+        if (IsGrounded && !wasGrounded && previousVy <= -dustMinFallSpeed)
+            Fx.Dust(Feet);
+
         var velocity = rb.linearVelocity;
-        velocity.x = horizontal * moveSpeed;
+        if (Time.time >= controlLockUntil)
+            velocity.x = horizontal * moveSpeed;
 
         bool jumpBuffered = Time.time - lastJumpPressedTime <= jumpBufferTime;
         bool canJump = Time.time - lastGroundedTime <= coyoteTime;
-        if (jumpBuffered && canJump)
+        if (!frozen && jumpBuffered && canJump)
         {
             velocity.y = jumpSpeed;
             lastJumpPressedTime = -1f;
             lastGroundedTime = -1f;
             jumpLockUntil = Time.time + 0.1f; // don't count as grounded while leaving the floor
             IsGrounded = false;
+            jumpRising = true;
             SFXscript.PlaySound("jumpsound");
+        }
+        else if (jumpRising)
+        {
+            // Variable height: letting go early cuts the jump short.
+            if (velocity.y <= 0f) jumpRising = false;
+            else if (!jumpHeld)
+            {
+                velocity.y *= jumpCutMultiplier;
+                jumpRising = false;
+            }
         }
 
         rb.linearVelocity = velocity;
+        previousVy = velocity.y;
+    }
+
+    // Pushed back when hurt. Horizontal control returns after lockTime seconds.
+    public void Knockback(Vector2 velocity, float lockTime = 0.3f)
+    {
+        rb.linearVelocity = velocity;
+        jumpRising = false;
+        controlLockUntil = Time.time + lockTime;
+        lastGroundedTime = -1f;
+    }
+
+    // Moves the player (respawn at a checkpoint).
+    public void Teleport(Vector3 position)
+    {
+        rb.position = position;
+        transform.position = position;
+        rb.linearVelocity = Vector2.zero;
+        jumpRising = false;
+        previousVy = 0f;
+    }
+
+    // Stops all input (level finished, or out of hearts).
+    public void Freeze()
+    {
+        frozen = true;
+        horizontal = 0f;
+        controlLockUntil = float.MaxValue;
+        rb.linearVelocity = new Vector2(0f, Mathf.Min(rb.linearVelocity.y, 0f));
     }
 
     void Face(bool right)
     {
+        Facing = right ? 1f : -1f;
         if (sr != null) sr.flipX = !right;
     }
 

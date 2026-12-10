@@ -7,7 +7,7 @@ public class openingscene1 : MonoBehaviour
     // Start is called before the first frame update
     public void stscreen()
     {
-            SceneManager.LoadScene("MainMenu");
+            SceneFlow.Load("MainMenu");
         
     }
 }

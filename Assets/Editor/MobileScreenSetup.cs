@@ -44,7 +44,7 @@ public static class MobileScreenSetup
         SetUpPausePrefab();
 
         foreach (var path in BuildScenesSetup.ScenesInFlowOrder)
-            SetUpScene(path);
+            if (File.Exists(path)) SetUpScene(path); // LevelSelect exists only after Set Up Game Features
 
         if (!string.IsNullOrEmpty(startScene) && File.Exists(startScene))
             EditorSceneManager.OpenScene(startScene);

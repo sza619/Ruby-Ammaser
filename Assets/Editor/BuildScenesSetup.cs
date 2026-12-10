@@ -12,6 +12,7 @@ public static class BuildScenesSetup
     {
         "Assets/Scenes/OpeningScene.unity",
         "Assets/Scenes/MainMenu.unity",
+        "Assets/Scenes/LevelSelect.unity",        // made by Ruby Ammaser > Set Up Game Features
         "Assets/Scenes/HelpMenu.unity",
         "Assets/Scenes/HelpMenu2.unity",
         "Assets/Scenes/GameScene.unity",          // level 1
@@ -25,6 +26,11 @@ public static class BuildScenesSetup
     public static void SetBuildScenes()
     {
         var missing = ScenesInFlowOrder.Where(p => !File.Exists(p)).ToArray();
+        if (missing.Length == 1 && missing[0].EndsWith("LevelSelect.unity"))
+        {
+            Debug.LogError("Set Build Scenes: LevelSelect.unity is missing. Run Ruby Ammaser > Set Up Game Features first.");
+            return;
+        }
         if (missing.Length > 0)
         {
             Debug.LogError("Set Build Scenes: missing scene(s): " + string.Join(", ", missing));

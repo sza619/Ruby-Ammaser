@@ -1,0 +1,67 @@
+using UnityEngine;
+
+// The level-select screen (scene "LevelSelect", made by Ruby Ammaser > Set Up Game Features).
+// Builds its UI in code: one card per level with its stars and best ruby count; locked levels
+// are greyed out. Also has the music/sound sliders and a Back button (= Android Back).
+public class LevelSelectMenu : MonoBehaviour
+{
+    [Tooltip("Full-screen background picture (the main menu's).")]
+    public Sprite background;
+
+    void Start()
+    {
+        UiKit.EnsureEventSystem();
+        var safe = UiKit.Canvas("LevelSelect UI", 0, transform);
+
+        if (background != null)
+        {
+            // Background fills the whole screen, outside the safe area.
+            var bg = UiKit.Image(safe.parent, "Background", background, Vector2.zero, Vector2.zero, Color.white);
+            var rt = bg.rectTransform;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.sizeDelta = Vector2.zero;
+            rt.SetAsFirstSibling();
+        }
+
+        UiKit.Text(safe, "SELECT LEVEL", 44f, new Vector2(0f, 200f), new Vector2(600f, 60f), Color.white);
+
+        int count = Progress.Levels.Length;
+        for (int i = 0; i < count; i++)
+            LevelCard(safe, i, new Vector2((i - (count - 1) / 2f) * 280f, 30f));
+
+        UiKit.VolumeSliders(safe, new Vector2(0f, -150f), 340f);
+        UiKit.Button(safe, "Back", new Vector2(-380f, -220f), new Vector2(140f, 50f), Back);
+    }
+
+    void LevelCard(Transform parent, int index, Vector2 position)
+    {
+        var level = Progress.Levels[index];
+        bool unlocked = Progress.IsUnlocked(index);
+
+        var card = UiKit.Image(parent, level.title, ProcArt.Rounded, position, new Vector2(240f, 210f), UiKit.Panel).rectTransform;
+        UiKit.Text(card, level.title.ToUpper(), 30f, new Vector2(0f, 70f), new Vector2(220f, 40f),
+            unlocked ? Color.white : UiKit.Dim);
+
+        if (!unlocked)
+        {
+            UiKit.Text(card, "LOCKED", 26f, new Vector2(0f, 5f), new Vector2(220f, 40f), UiKit.Dim);
+            UiKit.Text(card, $"Finish {Progress.Levels[index - 1].title} first", 16f, new Vector2(0f, -40f),
+                new Vector2(220f, 30f), UiKit.Dim);
+            return;
+        }
+
+        UiKit.Stars(card, new Vector2(0f, 22f), 38f, Progress.GetStars(index));
+        int best = Progress.GetBest(index);
+        string bestText = best < 0 ? "Not finished yet" : $"Best: {best} / {Progress.GetTotal(index)} rubies";
+        UiKit.Text(card, bestText, 17f, new Vector2(0f, -22f), new Vector2(220f, 30f), Color.white);
+        UiKit.Button(card, "PLAY", new Vector2(0f, -70f), new Vector2(150f, 50f), () => RunState.StartLevel(level.scene));
+    }
+
+    void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.Escape)) Back(); // Android Back button
+    }
+
+    void Back() => SceneFlow.Load("MainMenu");
+}

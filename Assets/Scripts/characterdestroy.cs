@@ -1,15 +1,28 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
-using UnityEngine.SceneManagement;
+﻿using UnityEngine;
+
+// On the player. Touching anything tagged "ground" (the deadly floor and the enemies) hurts the player.
+// Used to load the "lost scene" straight away; now PlayerHealth takes a heart (3 hearts per level).
 public class characterdestroy : MonoBehaviour
 {
-    private void OnCollisionEnter2D(Collision2D collision)
-    {
-        if (collision.gameObject.tag == "ground")
-        {
+    // Colliders at least this wide are the pit floor: falling onto them sends the player to the last checkpoint.
+    const float PitMinWidth = 20f;
 
-            SceneManager.LoadScene("lost scene");
-        }
+    PlayerHealth health;
+
+    void Awake()
+    {
+        health = GetComponent<PlayerHealth>();
+        if (health == null) health = gameObject.AddComponent<PlayerHealth>();
+    }
+
+    void OnCollisionEnter2D(Collision2D collision) => Touch(collision.collider);
+    void OnCollisionStay2D(Collision2D collision) => Touch(collision.collider); // still touching after the blink ends
+    void OnTriggerEnter2D(Collider2D other) => Touch(other);
+
+    void Touch(Collider2D other)
+    {
+        if (!other.CompareTag("ground")) return;
+        bool pit = other.bounds.size.x >= PitMinWidth;
+        health.Hurt(other.bounds.center, fell: pit);
     }
 }

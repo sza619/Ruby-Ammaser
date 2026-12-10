@@ -13,6 +13,7 @@ public abstract class DoorExit : MonoBehaviour
     void TryExit(GameObject other)
     {
         if (SceneFlow.IsLoading || !other.CompareTag(DoorTag)) return;
+        if (LevelManager.Instance != null) LevelManager.Instance.Finish(); // stars, best score
         OnExit();
         SceneFlow.Load(NextScene);
     }

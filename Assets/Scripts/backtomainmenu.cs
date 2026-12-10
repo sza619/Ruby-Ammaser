@@ -6,6 +6,6 @@ public class backtomainmenu : MonoBehaviour
 {
     public void btmm()
     {
-        SceneManager.LoadScene("MainMenu");
+        SceneFlow.Load("MainMenu");
     }
 }

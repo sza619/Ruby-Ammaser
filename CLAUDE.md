@@ -45,7 +45,7 @@ The owner wants to work **one step at a time**. Finish one phase, show what chan
 - **Tags:** `forJumping`, `CorrectRuby`, `WrongRuby`, `door`, `Vdoor`, `ground`, `groundT`.
 
 ### Scenes and flow
-`OpeningScene` → `MainMenu` → (`HelpMenu` → `HelpMenu2` controls) → `GameScene` (level 1) → `level 2 text scene` →
+`OpeningScene` → `MainMenu` → (`HelpMenu` → `HelpMenu2` controls) → `LevelSelect` → `GameScene` (level 1) → `level 2 text scene` →
 `GameScene 1` (level 2) → `won scene`. Dying loads `lost scene`. Scenes are loaded **by name**, in
 `Assets/Scripts/*` (`maintogame`, `tonextlevel`, `togamescene1`, `tovictory`, `characterdestroy`, `restartbutton`, `backtomainmenu`, ...).
 
@@ -55,7 +55,20 @@ The level 1 score carries into level 2 (`Scoredisplay.CarryScoreToNextLevel`). T
 or after 3 s (`togamescene1`). To remove the stray `walk_000` and give each player its exit script, use the menu
 **Ruby Ammaser → Fix Level Flow** (`Assets/Editor/LevelFlowSetup.cs`).
 
-All 9 scenes are enabled in flow order, with `OpeningScene` at index 0. To reset the list, use the menu
+### Game features (Dec 2026, step 2)
+Most of these set themselves up **at runtime**, so the level scenes barely change. `GameBootstrap` (`Assets/Scripts/Game/`)
+creates `GameAudio` (music + volume, kept across scenes) and `ScreenFader` (fades, used by `SceneFlow.Load`), and adds a
+`LevelManager` to any scene that has a `PlayerController`. `LevelManager` adds `PlayerHealth` (3 hearts) + `HeartsHud`,
+places 2 `Checkpoint` flags on still `forJumping` platforms (unless the level already has some), adds `rubyscript` to every
+`CorrectRuby` object (the help text says some obstacles are secretly rubies) and `FakeRuby` to every `WrongRuby` object, and builds
+the `ParallaxLayer`s (the level's camera-child background, plus two layers of hills drawn in code). It also records stars and the best score in
+`Progress` (PlayerPrefs) when `DoorExit` finishes the level. `characterdestroy` now calls `PlayerHealth.Hurt`. A wide `ground`
+collider (the pit floor) sends the player back to the last checkpoint, and other hazards knock the player back. `camfollow` is smooth, looks ahead, stays
+inside the level and shakes. Sprites and sound effects are generated in code (`ProcArt`, `GameAudio.Synth`), so they need no new asset files.
+The menu **Ruby Ammaser → Set Up Game Features** (`Assets/Editor/GameFeaturesSetup.cs`) does the saved parts: it runs Fix Level Flow,
+creates `LevelSelect.unity`, makes MainMenu's Start button open it, and tags each `defectruby` as `WrongRuby`.
+
+All 10 scenes are enabled in flow order, with `OpeningScene` at index 0. To reset the list, use the menu
 **Ruby Ammaser → Set Build Scenes** (`Assets/Editor/BuildScenesSetup.cs`).
 
 ## Known problems to fix
@@ -63,7 +76,12 @@ Fixed so far: `UnityEditor` import, the two jump systems, keyboard-only animatio
 CrossPlatformInput (replaced by `PlayerController` + `TouchControls`), the on-screen pause button, and the missing level 2 pause menu.
 1. Menu and pause-menu buttons are Unity's default 160×30 (in 960×540 reference units, about 4 mm tall on a phone). They may
    be too small for fingers. Check this on the device in Phase 4.
-2. `Assets/joystick/` (js.png, jsbg.png) isn't used by any scene. Keep it in case a joystick replaces the left/right buttons.
+2. Level 2's player starts at x ≈ 248, right next to the `Vdoor` at x ≈ 254 (level 1's player starts at x ≈ -8). This
+   looks like a leftover from testing. Ask the owner before moving it.
+3. Level 2 has 9 untagged rubies with **solid** colliders and no script. They do nothing and may be used as stepping stones.
+   Ask the owner before making them fake rubies (`WrongRuby` makes them triggers).
+4. The help text says you need 7 gems to pass level 1 and 15 in level 2. Nothing enforces this.
+5. `Assets/joystick/` (js.png, jsbg.png) isn't used by any scene. Keep it in case a joystick replaces the left/right buttons.
 
 ## Phases (do in order, checkpoint after each)
 

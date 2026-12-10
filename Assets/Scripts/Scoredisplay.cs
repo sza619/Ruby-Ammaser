@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using UnityEngine.SceneManagement;
 using TMPro;
 
 public class Scoredisplay : MonoBehaviour
@@ -8,40 +9,33 @@ public class Scoredisplay : MonoBehaviour
     public TextMeshProUGUI text;
     int score;
 
-    // Score handed from level 1 to level 2. Used once by the next level's Scoredisplay, then cleared,
-    // so starting level 1 again (new game or restart) begins at 0.
-    static int carriedScore;
+    public int Score => score;
 
     void Awake()
     {
         instance = this;
+        // Level 2 starts with the rubies collected in level 1 (see RunState / tonextlevel).
+        RunState.BeginLevel(SceneManager.GetActiveScene().name);
+        score = RunState.LevelStartScore;
+        fscore = score;
     }
 
-    void Start()
-    {
-        score = carriedScore;
-        carriedScore = 0;
-        fscore = score;
-        UpdateText();
-    }
+    void Start() => UpdateText();
 
     public void ChangeScore(int rubyval)
     {
-        score += rubyval;
+        score = Mathf.Max(0, score + rubyval);
         fscore = score;
         UpdateText();
     }
 
     public static void CarryScoreToNextLevel()
     {
-        carriedScore = instance != null ? instance.score : 0;
+        RunState.SetNextLevelStartScore(instance != null ? instance.score : 0);
     }
 
     void UpdateText()
     {
         if (text != null) text.text = "RUBY X " + score;
     }
-
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() => carriedScore = 0;
 }
