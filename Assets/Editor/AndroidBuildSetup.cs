@@ -56,6 +56,7 @@ public static class AndroidBuildSetup
             PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any); // default icon, all platforms
         else
             Debug.LogWarning("Android: icon not found at " + IconPath);
+        SetAndroidIcons();
 
         EditorUserBuildSettings.buildAppBundle = false; // .apk for sideloading (.aab is for the Play Store)
         AssetDatabase.SaveAssets();
@@ -65,12 +66,38 @@ public static class AndroidBuildSetup
                   (PlayerSettings.Android.useCustomKeystore ? "Signing: custom keystore." : "Signing: Unity debug key (no keystore set)."));
     }
 
+    // Android 8+ shows the "adaptive" icon, made of two layers. If it is empty, Unity puts its own logo there,
+    // even when the default icon is set. Older phones use the one-layer kinds (round and legacy).
+    static void SetAndroidIcons()
+    {
+        var full = AssetDatabase.LoadAssetAtPath<Texture2D>(IconPath);
+        var back = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Branding/AppIconBackground.png");
+        var front = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Branding/AppIconForeground.png");
+        if (full == null || back == null || front == null)
+        {
+            Debug.LogError("Android: an icon picture is missing in Assets/Branding, the app would show the Unity logo.");
+            return;
+        }
+        foreach (var kind in PlayerSettings.GetSupportedIconKinds(NamedBuildTarget.Android))
+        {
+            var icons = PlayerSettings.GetPlatformIcons(NamedBuildTarget.Android, kind);
+            foreach (var i in icons)
+            {
+                if (i.maxLayerCount >= 2) i.SetTextures(back, front);
+                else i.SetTextures(full);
+            }
+            PlayerSettings.SetPlatformIcons(NamedBuildTarget.Android, kind, icons);
+        }
+        AssetDatabase.SaveAssets();
+    }
+
     [MenuItem("Ruby Ammaser/Android: Build APK")]
     public static void BuildApk()
     {
         if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android
             || PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android) != PackageName)
             ApplyPlayerSettings();
+        SetAndroidIcons();
 
         var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
         if (scenes.Length == 0 || !scenes[0].EndsWith("OpeningScene.unity"))
