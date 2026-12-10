@@ -11,7 +11,7 @@ public class LevelSelectMenu : MonoBehaviour
     void Start()
     {
         UiKit.EnsureEventSystem();
-        var safe = UiKit.Canvas("LevelSelect UI", 0, transform);
+        var safe = UiKit.Canvas("LevelSelect UI", 0, transform, fitWhole: true);
 
         if (background != null)
         {
@@ -31,7 +31,10 @@ public class LevelSelectMenu : MonoBehaviour
             LevelCard(safe, i, new Vector2((i - (count - 1) / 2f) * 280f, 30f));
 
         UiKit.VolumeSliders(safe, new Vector2(0f, -150f), 340f);
-        UiKit.Button(safe, "Back", new Vector2(-380f, -220f), new Vector2(140f, 50f), Back);
+        // Back: pinned to the bottom-left corner of the safe area, so it is on screen at any aspect ratio.
+        var back = (RectTransform)UiKit.Button(safe, "Back", Vector2.zero, new Vector2(140f, 50f), Back).transform;
+        back.anchorMin = back.anchorMax = back.pivot = Vector2.zero;
+        back.anchoredPosition = new Vector2(20f, 16f);
     }
 
     void LevelCard(Transform parent, int index, Vector2 position)

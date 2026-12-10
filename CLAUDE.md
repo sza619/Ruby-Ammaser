@@ -71,9 +71,11 @@ to the left end, makes level 2's 9 untagged rubies real, marks the highest ruby 
 adds invisible `TouchArea`s to small menu buttons, and sets the app icon and splash from `Assets/Branding/`.
 
 Step 3 (Dec 2026) additions:
-- **Ruby counts:** they match the help text. Level 1 has 10 rubies and needs 7; level 2 has 20 and needs 15. The quotas are in
-  `Progress.Levels`, the door stays locked until the quota is met, and the counts include the obstacles tagged `CorrectRuby`.
-- **Stars:** 1 for meeting the quota, 3 for every ruby, 2 halfway between. `Progress` has a save version and a `Migrate()` step.
+- **Ruby counts:** level 1 has 10 rubies with a target of 7; level 2 has 20 with a target of 15. The targets are in
+  `Progress.Levels`, and the counts include the obstacles tagged `CorrectRuby`. The door is **always open** (owner's choice,
+  Dec 2026): fewer rubies just earn fewer stars. The door sparkles when the target is reached.
+- **Stars:** 1 for finishing (any ruby count; unlocks the next level), 2 for the target, 3 for every ruby. `Progress` has a
+  save version (3) and a `Migrate()` step that recalculates old saves.
 - **Player feel:** `PlayerVisual` (a child sprite) does squash, stretch and the hurt blink. The player's own SpriteRenderer is
   hidden, but the Animator still drives it.
 - **Moving things:** `MovingPlatform` moves a kinematic Rigidbody2D and the player rides it. Ghosts (`GhostPatrol`) can be stomped.
@@ -83,6 +85,18 @@ Step 3 (Dec 2026) additions:
 - **Feedback:** `Haptics` gives Android vibrations, and they can be turned off in Settings. Respawns fade through black.
 - **Menus and HUD:** the main menu gets a Settings panel (`SettingsPanel`). The HUD shows a ruby icon next to the score.
   `FpsCounter` appears only in Development Builds.
+- **Camera (`camfollow`):** keeps the player's feet 35% up the screen (above the touch buttons) in every level;
+  `offset.y` is ignored while `frameByFeet` is on. Level edges count wide platforms (only the wide `ground` pit floor is
+  skipped), and the camera can drop until the pit floor shows. Colliders on camera children (level 1's `bg-1` edge) are disabled.
+- **Ruby pickup:** `rubyscript` / `FakeRuby` accept any player collider (`PlayerController.IsPlayer`), including level 1's
+  untagged `groundcheck`. Obstacles tagged `CorrectRuby` get `HiddenRubyHint` (glint + "Hidden ruby!" label nearby).
+  Fake rubies keep their near-real colour on purpose (owner's choice); their tells are a wobble and dark smoke wisps.
+- **Level 2 is harder on purpose** (`Level2Extras`, runtime): 9 extra fake rubies, 3 plain rubies swapped for hidden-ruby cacti
+  (the total stays 20), 2 extra ghosts, all ghosts 30% faster. Positions are tables in that file.
+- **Deadly moving platforms** (tag `ground`) get a yellow outline (`LevelManager.MarkDeadlyPlatforms`).
+- **If `LevelManager.Awake` throws, the whole level breaks** (no HUD, and the background hides everything with sorting order 0).
+  This happened in level 2: its ruby spider has a 3D `CapsuleCollider`, which blocks adding 2D colliders. `AddPickupCollider` removes it.
+- **Level Select** uses `UiKit.Canvas(fitWhole: true)` (Expand) so it fits 20:9; Back is pinned bottom-left.
 - **Level music:** levels play `Resources/LevelMusic` if it exists, otherwise the menu track.
 - **Docs:** `docs/device-testing.md`, plus `docs/privacy-policy.md` and `.html` (to be hosted somewhere for Google Play).
 

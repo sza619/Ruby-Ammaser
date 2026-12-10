@@ -230,11 +230,16 @@ public class PlayerController : MonoBehaviour
         if (hasIsFalling) anim.SetBool("isFalling", !IsGrounded && vy < -0.1f);
     }
 
-    // Kept from PlayerMovement: picking up a correct ruby removes it.
-    // (rubyscript on the ruby adds the score.)
-    void OnTriggerEnter2D(Collider2D other)
+    // Rubies remove themselves (rubyscript). This used to destroy any CorrectRuby touching the player,
+    // including the untagged groundcheck (feet) collider in level 1, so rubies picked up feet first
+    // vanished without scoring.
+
+    // True for the player's body and any of its child colliders (groundcheck).
+    public static bool IsPlayer(Collider2D c)
     {
-        if (other.CompareTag("CorrectRuby"))
-            Destroy(other.gameObject);
+        if (c == null) return false;
+        if (c.CompareTag("Player") || c.CompareTag("groundT")) return true;
+        var rb = c.attachedRigidbody;
+        return rb != null && rb.GetComponent<PlayerController>() != null;
     }
 }

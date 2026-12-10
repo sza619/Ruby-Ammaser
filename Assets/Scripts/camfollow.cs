@@ -5,7 +5,14 @@
 public class camfollow : MonoBehaviour
 {
     public Transform target;
+    [Tooltip("x and z are used. y is ignored when Frame By Feet is on.")]
     public Vector3 offset;
+
+    [Header("Framing")]
+    [Tooltip("Place the camera from the player's feet instead of offset.y, the same in every level.")]
+    public bool frameByFeet = true;
+    [Tooltip("Where the player's feet sit on screen: 0 = bottom edge, 1 = top. Above the touch buttons.")]
+    [Range(0f, 1f)] public float feetScreenHeight = 0.35f;
 
     [Header("Smoothing")]
     public float smoothTime = 0.15f;
@@ -15,8 +22,8 @@ public class camfollow : MonoBehaviour
 
     [Header("Level edges")]
     public bool clampToLevel = true;
-    [Tooltip("How far below its starting height the camera may go.")]
-    public float maxDropBelowStart = 0.5f;
+    [Tooltip("When the player falls, the camera stops once the pit floor is this far above the screen's bottom edge.")]
+    public float pitFloorMargin = 0.5f;
 
     static camfollow main;
 
@@ -91,7 +98,39 @@ public class camfollow : MonoBehaviour
             minX = Mathf.Min(left, target.position.x - 1f);
             maxX = Mathf.Max(right, target.position.x + 1f);
         }
-        minY = target.position.y + offset.y - maxDropBelowStart;
+        minY = PitFloorCameraY();
+    }
+
+    // Lowest camera height: just low enough that the pit floor (the wide "ground" collider) shows at
+    // the bottom of the screen. Without a pit floor: the lowest solid collider.
+    float PitFloorCameraY()
+    {
+        if (cam == null || !cam.orthographic) return float.NegativeInfinity;
+        float floorTop = float.PositiveInfinity, lowest = float.PositiveInfinity;
+        foreach (var c in FindObjectsByType<Collider2D>(FindObjectsSortMode.None))
+        {
+            if (!c.enabled || c.isTrigger) continue;
+            if (c.transform.IsChildOf(target) || c.transform.IsChildOf(transform)) continue;
+            var b = c.bounds;
+            if (b.size.x >= 20f && c.CompareTag("ground")) floorTop = Mathf.Min(floorTop, b.max.y);
+            else lowest = Mathf.Min(lowest, b.min.y);
+        }
+        float bottom = !float.IsInfinity(floorTop) ? floorTop - pitFloorMargin
+                     : !float.IsInfinity(lowest) ? lowest - 1f
+                     : float.NegativeInfinity;
+        return bottom + cam.orthographicSize;
+    }
+
+    // Where the camera wants to be for the player's current position (before look-ahead and clamping).
+    Vector3 Follow()
+    {
+        var p = target.position + offset;
+        if (frameByFeet && cam != null && cam.orthographic)
+        {
+            float feet = player != null ? player.Feet.y : target.position.y;
+            p.y = feet + cam.orthographicSize * (1f - 2f * feetScreenHeight);
+        }
+        return p;
     }
 
     public void Snap()
@@ -100,7 +139,7 @@ public class camfollow : MonoBehaviour
         look = 0f;
         lookVelocity = 0f;
         velocity = Vector3.zero;
-        basePosition = Clamp(target.position + offset);
+        basePosition = Clamp(Follow());
         transform.position = basePosition;
     }
 
@@ -112,7 +151,7 @@ public class camfollow : MonoBehaviour
         if (player != null && Mathf.Abs(player.HorizontalInput) > 0.01f)
             look = Mathf.SmoothDamp(look, player.Facing * lookAhead, ref lookVelocity, lookAheadSmoothTime);
 
-        var desired = Clamp(target.position + offset + Vector3.right * look);
+        var desired = Clamp(Follow() + Vector3.right * look);
         basePosition = Vector3.SmoothDamp(basePosition, desired, ref velocity, smoothTime);
 
         var shake = Vector3.zero;

@@ -45,8 +45,8 @@ Make the **walkable surface the very top edge** of the image, so the collider ca
 - New enemy idea for level 3: a bat that swoops (would need a little code).
 
 ## Door and checkpoints
-- **Exit door:** ~300 × 450, plus optionally an **open** version (the game darkens the door while it's locked and
-  lights it when the ruby quota is met; an "open" sprite would make that clearer).
+- **Exit door:** ~300 × 450. The door is always open; the game sparkles it when the ruby target is reached. An optional
+  "glowing" version would make that moment clearer.
 - **Checkpoint flag:** the game draws a simple flag; optional art ~120 × 300 in two states (grey / lit).
 
 ## Audio

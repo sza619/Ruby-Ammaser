@@ -22,17 +22,12 @@ public class TutorialHints : MonoBehaviour
         root.Add(start + new Vector3(12f, 3f), "Tap JUMP for a hop,\nhold it to jump higher");
 
         var fake = GameObject.FindGameObjectWithTag("WrongRuby");
-        if (fake != null) root.Add(fake.transform.position + Vector3.up * 2.2f, "Dull, wobbly rubies are fakes!");
+        if (fake != null) root.Add(fake.transform.position + Vector3.up * 2.2f, "Rubies that wobble and smoke are fakes!\nThey take a ruby away");
 
-        foreach (var d in deceivers)
-            if (d.name.ToLower().Contains("cactus"))
-            {
-                root.Add(d.transform.position + Vector3.up * 2.5f, "Most cacti hurt...\nbut some hide rubies!");
-                break;
-            }
+        // Cacti that hide rubies label themselves (HiddenRubyHint), so no tutorial hint for them here.
 
         if (door != null)
-            root.Add(door.transform.position + new Vector3(-3f, 3f), $"Collect {required} rubies\nto open the door");
+            root.Add(door.transform.position + new Vector3(-3f, 3f), $"Collect {required} rubies\nfor more stars");
     }
 
     void Add(Vector3 position, string text)

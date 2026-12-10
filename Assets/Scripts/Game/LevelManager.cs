@@ -9,7 +9,8 @@ using UnityEngine.SceneManagement;
 // - makes CorrectRuby objects collectable and WrongRuby objects fake rubies,
 // - builds the layered, scrolling background,
 // - catches a player who falls below the level,
-// - keeps the door locked until the player has the rubies the level needs (Progress.Levels),
+// - sparkles the door when the player has the target rubies (Progress.Levels); the door is always
+//   open, fewer rubies just earn fewer stars,
 // - times the level, counts secret rubies, shows tutorial hints in level 1,
 // - works out stars, best score and best time when the level is finished.
 public class LevelManager : MonoBehaviour
@@ -22,15 +23,13 @@ public class LevelManager : MonoBehaviour
     public int SecretTotal { get; private set; }
     public int SecretsFound { get; private set; }
     public float Elapsed { get; private set; }
-    public bool DoorOpen => Collected >= Required;
+    public bool TargetReached => Collected >= Required;
 
     PlayerController player;
     PlayerHealth health;
     GameObject door;
     SpriteRenderer doorSprite;
-    Color doorColor;
-    bool doorWasOpen;
-    float lockedMessageUntil;
+    bool targetWasReached;
     float killY;
     bool finished;
 
@@ -49,6 +48,7 @@ public class LevelManager : MonoBehaviour
         health = player.GetComponent<PlayerHealth>();
         if (health == null) health = player.gameObject.AddComponent<PlayerHealth>();
 
+        Level2Extras.Apply(scene);
         var deceivers = SetUpRubies();
         var rubies = FindObjectsByType<rubyscript>(FindObjectsSortMode.None).Where(r => !r.CompareTag("WrongRuby")).ToList();
         TotalRubies = rubies.Sum(r => Mathf.Max(0, r.rubyval));
@@ -58,10 +58,7 @@ public class LevelManager : MonoBehaviour
 
         door = GameObject.FindGameObjectWithTag("door") ?? GameObject.FindGameObjectWithTag("Vdoor");
         if (door != null)
-        {
             doorSprite = door.GetComponent<SpriteRenderer>();
-            if (doorSprite != null) doorColor = doorSprite.color;
-        }
 
         if (LevelIndex == 0 && PlayerPrefs.GetInt("tutorialDone", 0) == 0)
             TutorialHints.Create(player, door, deceivers);
@@ -73,7 +70,7 @@ public class LevelManager : MonoBehaviour
         if (FindObjectsByType<Checkpoint>(FindObjectsSortMode.None).Length == 0)
             PlaceCheckpoints();
         BuildParallax();
-        doorWasOpen = !DoorOpen; // force the first door update
+        MarkDeadlyPlatforms();
     }
 
     void Update()
@@ -87,27 +84,17 @@ public class LevelManager : MonoBehaviour
         UpdateDoor();
     }
 
-    // Locked door is dark; it lights up with a sparkle once enough rubies are collected.
+    // The door sparkles once the target number of rubies is collected (worth 2 stars).
     void UpdateDoor()
     {
-        bool open = DoorOpen;
-        if (open == doorWasOpen) return;
-        doorWasOpen = open;
-        if (doorSprite != null) doorSprite.color = open ? doorColor : doorColor * new Color(0.45f, 0.45f, 0.5f, 1f);
-        if (open && door != null && Time.timeSinceLevelLoad > 0.5f)
+        bool reached = TargetReached;
+        if (reached == targetWasReached) return;
+        targetWasReached = reached;
+        if (reached && door != null && Time.timeSinceLevelLoad > 0.5f)
         {
             Fx.Sparkle(doorSprite != null ? doorSprite.bounds.center : door.transform.position, Fx.RubyRed, 20);
             GameAudio.PlayCheckpoint();
         }
-    }
-
-    public void ShowDoorLocked(Vector3 at)
-    {
-        if (Time.time < lockedMessageUntil) return;
-        lockedMessageUntil = Time.time + 1.5f;
-        int missing = Required - Collected;
-        Fx.FloatingText(at + Vector3.up * 1.5f, $"Need {missing} more {(missing == 1 ? "ruby" : "rubies")}!", Color.white);
-        Haptics.Pulse(20);
     }
 
     public void SecretFound() => SecretsFound++;
@@ -138,8 +125,12 @@ public class LevelManager : MonoBehaviour
         foreach (var go in GameObject.FindGameObjectsWithTag("CorrectRuby"))
         {
             if (go.GetComponent<rubyscript>() != null) continue;
-            if (!go.name.StartsWith("Ruby")) deceivers.Add(go);
-            if (go.GetComponent<Collider2D>() == null) go.AddComponent<CircleCollider2D>().isTrigger = true;
+            if (!go.name.StartsWith("Ruby"))
+            {
+                deceivers.Add(go);
+                go.AddComponent<HiddenRubyHint>(); // glint + "Hidden ruby!" label near the player
+            }
+            if (go.GetComponent<Collider2D>() == null) AddPickupCollider(go);
             go.AddComponent<rubyscript>();
         }
 
@@ -150,6 +141,19 @@ public class LevelManager : MonoBehaviour
             if (go.GetComponent<FakeRuby>() == null) go.AddComponent<FakeRuby>();
         }
         return deceivers;
+    }
+
+    // A trigger that covers the middle of the picture. Level 2's ruby spider has a 3D collider (a mistake in the
+    // scene): it does nothing in a 2D game, and Unity refuses to add a 2D collider while it is there.
+    static void AddPickupCollider(GameObject go)
+    {
+        foreach (var c in go.GetComponents<Collider>()) DestroyImmediate(c);
+        var box = go.AddComponent<BoxCollider2D>();
+        box.isTrigger = true;
+        var sr = go.GetComponent<SpriteRenderer>();
+        if (sr == null || sr.sprite == null) return;
+        box.size = sr.sprite.bounds.size * 0.7f;
+        box.offset = sr.sprite.bounds.center;
     }
 
     float LowestSolidY()
@@ -189,6 +193,28 @@ public class LevelManager : MonoBehaviour
             var flag = new GameObject("Checkpoint (auto)");
             flag.transform.position = new Vector3(best.bounds.center.x, best.bounds.max.y, 0f);
             flag.AddComponent<Checkpoint>();
+        }
+    }
+
+    // Level 2 has a moving platform that hurts (tag "ground") but uses the same picture as the safe ones.
+    // Give it a yellow warning outline.
+    void MarkDeadlyPlatforms()
+    {
+        foreach (var platform in FindObjectsByType<MovingPlatform>(FindObjectsSortMode.None))
+        {
+            var sr = platform.GetComponent<SpriteRenderer>();
+            var c = platform.GetComponent<Collider2D>();
+            if (!platform.CompareTag("ground") || sr == null || c == null) continue;
+            var outline = new GameObject("Deadly outline").AddComponent<SpriteRenderer>();
+            outline.sprite = ProcArt.White;
+            outline.color = new Color(1f, 0.92f, 0.1f);
+            outline.sortingLayerID = sr.sortingLayerID;
+            outline.sortingOrder = sr.sortingOrder - 1;
+            var size = (Vector2)c.bounds.size + Vector2.one * 0.3f;
+            var unit = outline.sprite.bounds.size;
+            outline.transform.position = c.bounds.center;
+            outline.transform.localScale = new Vector3(size.x / unit.x, size.y / unit.y, 1f);
+            outline.transform.SetParent(platform.transform, true);
         }
     }
 

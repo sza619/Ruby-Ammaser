@@ -15,7 +15,9 @@ public static class UiKit
     public static readonly Color Dim = new Color(1f, 1f, 1f, 0.25f);
 
     // Screen-space canvas with a SafeArea child. Returns the SafeArea (put UI under it).
-    public static RectTransform Canvas(string name, int sortingOrder, Transform parent = null)
+    // fitWhole: scale so the whole 960x540 layout fits on any screen shape (Expand). Use it for full
+    // screens laid out from the centre; with match-width they lose their top and bottom on 20:9 phones.
+    public static RectTransform Canvas(string name, int sortingOrder, Transform parent = null, bool fitWhole = false)
     {
         var go = new GameObject(name, typeof(RectTransform));
         if (parent != null) go.transform.SetParent(parent, false);
@@ -26,7 +28,7 @@ public static class UiKit
         var scaler = go.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = Reference;
-        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+        scaler.screenMatchMode = fitWhole ? CanvasScaler.ScreenMatchMode.Expand : CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
         scaler.matchWidthOrHeight = 0f;
         go.AddComponent<GraphicRaycaster>();
 

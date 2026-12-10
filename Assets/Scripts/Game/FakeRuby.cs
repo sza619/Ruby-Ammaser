@@ -1,20 +1,24 @@
 using UnityEngine;
 
 // A fake ruby (tag WrongRuby). Added at runtime by LevelManager to every WrongRuby object.
-// Looks almost like a real one (a slightly dull colour and a slow wobble), and when touched it
-// shatters and takes one ruby away from the score.
+// Looks almost like a real one, with tells for a careful player: a slightly dull colour, a wobble and
+// small wisps of dark smoke now and then. When touched it shatters and takes one ruby away.
 public class FakeRuby : MonoBehaviour
 {
     public int penalty = 1;
     bool broken;
+    static readonly Color Smoke = new Color(0.25f, 0.15f, 0.3f);
+
     SpriteRenderer sr;
     float phase;
+    float nextSmoke;
 
     void Awake()
     {
         sr = GetComponent<SpriteRenderer>();
         if (sr != null) sr.color *= new Color(0.85f, 0.78f, 0.9f, 1f); // a little duller than a real ruby
         phase = Random.value * 10f;
+        nextSmoke = Time.time + Random.value;
 
         // Make sure the player can pass through it (and touch it).
         var colliders = GetComponents<Collider2D>();
@@ -24,16 +28,21 @@ public class FakeRuby : MonoBehaviour
 
     void Update()
     {
-        transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(Time.time * 2f + phase) * 6f);
+        transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(Time.time * 2f + phase) * 8f);
+        if (sr != null && Time.time >= nextSmoke)
+        {
+            nextSmoke = Time.time + 1.1f + Random.value * 0.6f;
+            Fx.Sparkle(sr.bounds.center + Vector3.up * sr.bounds.extents.y * 0.6f, Smoke, 3);
+        }
     }
 
-    void OnTriggerEnter2D(Collider2D other) => TryBreak(other.gameObject);
-    void OnCollisionEnter2D(Collision2D collision) => TryBreak(collision.gameObject);
+    void OnTriggerEnter2D(Collider2D other) => TryBreak(other);
+    void OnCollisionEnter2D(Collision2D collision) => TryBreak(collision.collider);
 
-    void TryBreak(GameObject other)
+    void TryBreak(Collider2D other)
     {
         if (broken) return;
-        if (!other.CompareTag("Player") && !other.CompareTag("groundT")) return;
+        if (!PlayerController.IsPlayer(other)) return;
         broken = true;
 
         if (Scoredisplay.instance != null) Scoredisplay.instance.ChangeScore(-penalty);

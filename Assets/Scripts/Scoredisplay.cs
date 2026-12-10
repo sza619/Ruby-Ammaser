@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System.Linq;
+using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using TMPro;
@@ -36,7 +37,8 @@ public class Scoredisplay : MonoBehaviour
     void AddIcon()
     {
         if (text == null) return;
-        var ruby = FindAnyObjectByType<rubyscript>();
+        // By name: cacti and spiders that hide rubies have a rubyscript too.
+        var ruby = FindObjectsByType<rubyscript>(FindObjectsSortMode.None).FirstOrDefault(r => r.name.StartsWith("Ruby"));
         var sr = ruby != null ? ruby.GetComponent<SpriteRenderer>() : null;
         if (sr == null || sr.sprite == null) return;
 
@@ -52,6 +54,11 @@ public class Scoredisplay : MonoBehaviour
         rt.pivot = new Vector2(0.5f, 0.5f);
         iconHeight = Mathf.Max(text.fontSize * 1.4f, 20f);
         rt.sizeDelta = new Vector2(iconHeight * 2.5f, iconHeight); // the ruby picture is wide with empty sides
+
+        // Same place in every level: top-left, with room for the icon on the left of the number.
+        var box = text.rectTransform;
+        box.anchorMin = box.anchorMax = new Vector2(0f, 1f);
+        box.anchoredPosition = new Vector2(iconHeight * 1.25f + box.rect.width * box.pivot.x, -40f);
     }
 
     // Sit just left of the visible text, wherever the text is aligned in its box.

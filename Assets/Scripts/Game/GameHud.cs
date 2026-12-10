@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // Level HUD at the top centre: three hearts, and under them the ruby goal and the timer
-// ("3 / 7 rubies to open the door   0:42"). Built by LevelManager.
+// ("3 / 7 rubies   0:42"). Built by LevelManager.
 public class GameHud : MonoBehaviour
 {
     static readonly Color Full = new Color(1f, 0.25f, 0.35f);
@@ -70,9 +70,11 @@ public class GameHud : MonoBehaviour
         lastCollected = collected;
         lastSecond = second;
 
-        string goal = level.DoorOpen
-            ? $"<color=#FFD040>Door open!</color>  {collected} / {level.TotalRubies}"
-            : $"{collected} / {level.Required} rubies to open the door";
+        string goal = collected >= level.TotalRubies
+            ? $"<color=#FFD040>All rubies!</color>  {collected} / {level.TotalRubies}"
+            : level.TargetReached
+                ? $"<color=#FFD040>Target reached!</color>  {collected} / {level.TotalRubies}"
+                : $"{collected} / {level.Required} rubies";
         info.text = $"{goal}    {Progress.FormatTime(level.Elapsed)}";
     }
 }

@@ -7,7 +7,7 @@ public static class Progress
     public struct Level
     {
         public string scene, title;
-        public int required; // rubies needed to open the door (from the help screen)
+        public int required; // target rubies for 2 stars (from the help screen); the door is always open
         public Level(string scene, string title, int required) { this.scene = scene; this.title = title; this.required = required; }
     }
 
@@ -18,7 +18,7 @@ public static class Progress
         new Level("GameScene 1", "Level 2", 15), // "15 gems out of 20"
     };
 
-    const int SaveVersion = 2;
+    const int SaveVersion = 3;
     const string VersionKey = "saveVersion";
 
     public static int IndexOf(string scene)
@@ -38,12 +38,13 @@ public static class Progress
     public static int GetSecretTotal(int level) => PlayerPrefs.GetInt($"level{level}_secretTotal", 0);
     public static bool IsUnlocked(int level) => level <= 0 || GetStars(level - 1) > 0;
 
-    // 1 star: the rubies needed to open the door. 3 stars: every ruby. 2 stars: halfway between.
+    // Finishing a level always earns at least 1 star (and unlocks the next level).
+    // 1 star: finished with fewer than the target rubies. 2 stars: the target (7 of 10, 15 of 20).
+    // 3 stars: every ruby.
     public static int StarsFor(int collected, int total, int required)
     {
         if (total <= 0 || collected >= total) return 3;
-        int two = required + Mathf.CeilToInt((total - required) / 2f);
-        return collected >= two ? 2 : 1;
+        return collected >= required ? 2 : 1;
     }
 
     public struct Record
@@ -90,15 +91,16 @@ public static class Progress
     {
         int version = PlayerPrefs.GetInt(VersionKey, 0);
         if (version == SaveVersion) return;
-        if (version < 2)
+        if (version < 3)
         {
-            // Version 1 (Dec 2026 step 2) stars were 1 = finished, 2 = 60 %, 3 = all. Recalculate them with the
-            // ruby quotas so old and new saves mean the same thing.
+            // Version 1 stars were 1 = finished, 2 = 60 %, 3 = all. Version 2 stars were 1 = quota (the door was
+            // locked below it), 2 = halfway to all, 3 = all. Recalculate from the best ruby count so old saves
+            // match the current rule (1 = finished, 2 = target, 3 = all).
             for (int i = 0; i < Levels.Length; i++)
             {
                 int best = GetBest(i), total = GetTotal(i);
                 if (best < 0 || total <= 0) continue;
-                PlayerPrefs.SetInt($"level{i}_stars", Mathf.Max(1, StarsFor(best, total, Mathf.Min(Required(i), total))));
+                PlayerPrefs.SetInt($"level{i}_stars", StarsFor(best, total, Mathf.Min(Required(i), total)));
             }
         }
         PlayerPrefs.SetInt(VersionKey, SaveVersion);
