@@ -30,6 +30,12 @@ EditorBuildSettings:
     path: Assets/Scenes/GameScene 1.unity
     guid: ce7ddddae7df49540876314d3f4564aa
   - enabled: 1
+    path: Assets/Scenes/level 3 text scene.unity
+    guid: 18f86a31334c9dc42b902ef699332484
+  - enabled: 1
+    path: Assets/Scenes/GameScene 2.unity
+    guid: e3b166c0295b2254a90ead39bd2f3a89
+  - enabled: 1
     path: Assets/Scenes/won scene.unity
     guid: d1496e8c430b8ad4cae17ba8a115532c
   - enabled: 1

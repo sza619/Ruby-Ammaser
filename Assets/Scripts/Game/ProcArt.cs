@@ -77,6 +77,27 @@ public static class ProcArt
     }, new Vector2(0.17f, 0f), 32f);
 
     // A seamless strip of rolling hills (white, tinted by the SpriteRenderer). Pivot bottom-centre.
+    // Dark jagged crack lines, 1 x 1 unit (CrackingStone).
+    public static Sprite Cracks => Get("cracks", 128, 128, (u, v) =>
+    {
+        Vector2[][] lines =
+        {
+            new[] { new Vector2(0.42f, 0.98f), new Vector2(0.5f, 0.76f), new Vector2(0.4f, 0.56f), new Vector2(0.53f, 0.34f), new Vector2(0.46f, 0.06f) },
+            new[] { new Vector2(0.5f, 0.76f), new Vector2(0.7f, 0.64f), new Vector2(0.8f, 0.42f), new Vector2(0.95f, 0.34f) },
+            new[] { new Vector2(0.4f, 0.56f), new Vector2(0.22f, 0.5f), new Vector2(0.06f, 0.3f) },
+        };
+        var p = new Vector2(u, v);
+        float nearest = 1f;
+        foreach (var line in lines)
+            for (int i = 0; i + 1 < line.Length; i++)
+            {
+                Vector2 a = line[i], ab = line[i + 1] - a;
+                float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude);
+                nearest = Mathf.Min(nearest, Vector2.Distance(p, a + ab * t));
+            }
+        return new Color(0.02f, 0.05f, 0.1f, Mathf.Clamp01((0.02f - nearest) * 100f));
+    }, null, 128f);
+
     public static Sprite Hills(int seed)
     {
         return Get("hills" + seed, 512, 128, (x, y) =>

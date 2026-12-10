@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Shared by Ghost1Move and Ghost2Move: floats left and right between minX and maxX (world),
+// Shared by Ghost1Move, Ghost2Move and BatPatrol: floats left and right between minX and maxX (world),
 // turning its sprite to face where it's going. Ghosts can be stomped (see characterdestroy).
 public abstract class GhostPatrol : MonoBehaviour
 {
@@ -9,6 +9,9 @@ public abstract class GhostPatrol : MonoBehaviour
     public float speed;
     [Tooltip("Tick if the ghost picture faces right.")]
     public bool artFacesRight = true;
+
+    [Tooltip("How far it floats up and down.")]
+    public float bobHeight = 0.12f;
 
     bool moveRight = true;
     SpriteRenderer sr;
@@ -34,7 +37,7 @@ public abstract class GhostPatrol : MonoBehaviour
         if (p.x > maxX) moveRight = false;
         if (p.x < minX) moveRight = true;
         p.x += (moveRight ? speed : -speed) * Time.deltaTime;
-        p.y = baseY + Mathf.Sin(Time.time * 2.5f + bobPhase) * 0.12f; // gentle float
+        p.y = baseY + Mathf.Sin(Time.time * 2.5f + bobPhase) * bobHeight; // gentle float
         transform.position = p;
         if (sr != null) sr.flipX = moveRight != artFacesRight;
     }

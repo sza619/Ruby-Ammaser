@@ -36,12 +36,13 @@ Build with **Development Build** ticked first: an fps counter appears in the bot
 - [ ] Vibration on hurt and stomp; turning it off in Settings stops it.
 
 ## Game flow
-- [ ] Level 1 → level 2 intro (tap or wait 3 s) → level 2 → won screen. Score carries over.
+- [ ] Level 1 → level 2 intro (tap or wait 3 s) → level 2 → level 3 intro → level 3 → won screen. Score carries over.
 - [ ] The door works with any number of rubies: below the target = 1 star, target = 2, every ruby = 3.
 - [ ] Losing all hearts → lost screen → Restart retries the same level.
 - [ ] Falling into the pit → fade → back at the last checkpoint flag.
-- [ ] Level select: level 2 locked until level 1 is finished; stars, best rubies and best time shown after.
-- [ ] Settings → Reset progress (tap twice) clears stars and locks level 2 again.
+- [ ] Level 3: icicles shake before they fall, cracked stones drop about a second after landing and come back, bats can be stomped, spiked platforms hurt.
+- [ ] Level select: each level is locked until the one before is finished; stars, best rubies and best time shown after.
+- [ ] Settings → Reset progress (tap twice) clears stars and locks levels 2 and 3 again.
 - [ ] Close the app fully and reopen: stars and settings are still there.
 
 ## Install and update

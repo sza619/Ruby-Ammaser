@@ -16,6 +16,7 @@ public static class Progress
     {
         new Level("GameScene", "Level 1", 7),    // "at least 7 gems" of 10
         new Level("GameScene 1", "Level 2", 15), // "15 gems out of 20"
+        new Level("GameScene 2", "Level 3", 18), // of 25
     };
 
     const int SaveVersion = 3;

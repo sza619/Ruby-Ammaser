@@ -25,7 +25,7 @@ public static class GameBootstrap
             SettingsPanel.AddButton();
 
         // "Level complete" banner on the screens shown after a level.
-        if (scene.name == "level 2 text scene" || scene.name == "won scene")
+        if (scene.name == "level 2 text scene" || scene.name == "level 3 text scene" || scene.name == "won scene")
             ResultsBanner.ShowIfAny();
     }
 }

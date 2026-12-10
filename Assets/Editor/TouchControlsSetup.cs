@@ -26,6 +26,7 @@ public static class TouchControlsSetup
     {
         ("Assets/Scenes/GameScene.unity", 10f),   // level 1 (Controls: AddForce 500 ≈ 10)
         ("Assets/Scenes/GameScene 1.unity", 11f), // level 2 (PlayerMovement: impulse 11)
+        ("Assets/Scenes/GameScene 2.unity", 11f), // level 3
     };
 
     static readonly HashSet<string> OldPlayerScripts = new HashSet<string> { "Controls", "PlayerMovement", "animControl" };

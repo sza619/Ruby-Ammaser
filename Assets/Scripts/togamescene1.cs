@@ -1,10 +1,11 @@
 ﻿using UnityEngine;
 
-// "Level 2" intro screen: continues to level 2 on a tap/click anywhere, or by itself after a few seconds.
+// "Level 2" and "Level 3" intro screens: continue to the level on a tap/click anywhere, or by itself after a few seconds.
 // The existing button still calls tonextlevel(); SceneFlow makes sure the scene loads only once.
 public class togamescene1 : MonoBehaviour
 {
     public float autoContinueSeconds = 3f;
+    public string levelScene = "GameScene 1";
     float startTime;
 
     void Start()
@@ -26,6 +27,6 @@ public class togamescene1 : MonoBehaviour
 
     public void tonextlevel()
     {
-        SceneFlow.Load("GameScene 1");
+        SceneFlow.Load(levelScene);
     }
 }

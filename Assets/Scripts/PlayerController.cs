@@ -62,6 +62,11 @@ public class PlayerController : MonoBehaviour
         sr = GetComponent<SpriteRenderer>();
         body = GetComponent<Collider2D>();
 
+        // No friction: otherwise jumping into the side of a platform and holding the direction glues the
+        // player to it. Walking and stopping don't need friction, the speed is set every step.
+        var slippery = new PhysicsMaterial2D("Player") { friction = 0f, bounciness = 0f };
+        foreach (var c in GetComponentsInChildren<Collider2D>()) c.sharedMaterial = slippery;
+
         // "Grounded" = touching a solid collider below us (contact normal pointing up, 45°-135°).
         // Works for every platform without tags or layers; triggers such as rubies don't count.
         groundFilter = new ContactFilter2D { useTriggers = false };

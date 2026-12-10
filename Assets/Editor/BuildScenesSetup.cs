@@ -18,6 +18,8 @@ public static class BuildScenesSetup
         "Assets/Scenes/GameScene.unity",          // level 1
         "Assets/Scenes/level 2 text scene.unity",
         "Assets/Scenes/GameScene 1.unity",        // level 2
+        "Assets/Scenes/level 3 text scene.unity", // made by Ruby Ammaser > Build Level 3
+        "Assets/Scenes/GameScene 2.unity",        // level 3
         "Assets/Scenes/won scene.unity",
         "Assets/Scenes/lost scene.unity",
     };

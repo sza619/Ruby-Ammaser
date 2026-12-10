@@ -46,10 +46,10 @@ The owner wants to work **one step at a time**. Finish one phase, show what chan
 
 ### Scenes and flow
 `OpeningScene` → `MainMenu` → (`HelpMenu` → `HelpMenu2` controls) → `LevelSelect` → `GameScene` (level 1) → `level 2 text scene` →
-`GameScene 1` (level 2) → `won scene`. Dying loads `lost scene`. Scenes are loaded **by name**, in
+`GameScene 1` (level 2) → `level 3 text scene` → `GameScene 2` (level 3) → `won scene`. Dying loads `lost scene`. Scenes are loaded **by name**, in
 `Assets/Scripts/*` (`maintogame`, `tonextlevel`, `togamescene1`, `tovictory`, `characterdestroy`, `restartbutton`, `backtomainmenu`, ...).
 
-Level exits: `tonextlevel` (level 1 player, tag `door`) and `tovictory` (level 2 player, tag `Vdoor`) derive from
+Level exits: `tonextlevel` (level 1 player, tag `door`) and `tovictory` (level 2 and 3 players, tag `Vdoor`: the last level goes to the won scene) derive from
 `DoorExit`, which works with solid or trigger doors. All loads that must not run twice go through `SceneFlow.Load`.
 The level 1 score carries into level 2 (`Scoredisplay.CarryScoreToNextLevel`). The `level 2 text scene` continues on a tap
 or after 3 s (`togamescene1`). To remove the stray `walk_000` and give each player its exit script, use the menu
@@ -96,13 +96,19 @@ Step 3 (Dec 2026) additions:
 - **Deadly moving platforms** (tag `ground`) get a yellow outline (`LevelManager.MarkDeadlyPlatforms`).
 - **If `LevelManager.Awake` throws, the whole level breaks** (no HUD, and the background hides everything with sorting order 0).
   This happened in level 2: its ruby spider has a 3D `CapsuleCollider`, which blocks adding 2D colliders. `AddPickupCollider` removes it.
+- **Level 3, "Frozen Cavern"** (`GameScene 2`): 25 rubies, target 18, 4 checkpoints. The menu **Ruby Ammaser → Build Level 3**
+  (`Assets/Editor/Level3Setup.cs`) makes it and its intro scene from the level 2 scenes plus a layout table in that file. It
+  **replaces** the scenes, so after editing them by hand don't run it again. Art is in `Assets/characters/level3/`. New traps:
+  `FallingIcicle`, `CrackingStone`, `BatPatrol` (stompable; keep bats
+  low over solid ground, never over gaps: the player is 2.75 units tall and touches them on every jump). `LevelTheme` gives a level its own parallax hills.
+- **The player has no friction** (`PlayerController.Awake`), so holding a direction against a platform's side doesn't stick.
 - **Help screens** (`HelpMenu` = rules, `HelpMenu2` = controls) are built in code by `HelpScreen`, with picture cards. The menu
   **Ruby Ammaser → Set Up Help Screens** (`Assets/Editor/HelpScreenSetup.cs`) places it and its sprites. Targets come from `Progress.Levels`.
 - **Level Select** uses `UiKit.Canvas(fitWhole: true)` (Expand) so it fits 20:9; Back is pinned bottom-left.
 - **Level music:** levels play `Resources/LevelMusic` if it exists, otherwise the menu track.
 - **Docs:** `docs/device-testing.md`, plus `docs/privacy-policy.md` and `.html` (to be hosted somewhere for Google Play).
 
-All 10 scenes are enabled in flow order, with `OpeningScene` at index 0. To reset the list, use the menu
+All 12 scenes are enabled in flow order, with `OpeningScene` at index 0. To reset the list, use the menu
 **Ruby Ammaser → Set Build Scenes** (`Assets/Editor/BuildScenesSetup.cs`).
 
 ## Known problems to fix
@@ -112,8 +118,8 @@ CrossPlatformInput (replaced by `PlayerController` + `TouchControls`), the on-sc
    be too small for fingers. Check this on the device in Phase 4.
    The fix so far: invisible touch areas of at least 220×64 (see Set Up Game Features). Check them on the device.
 2. The secret rubies are just the highest ruby in each level. Move them somewhere properly hidden.
-3. Level 3 is planned: "Frozen Cavern". The owner is making the art with Gemini (`docs/level3-gemini-prompts.md`). Raw pictures on a
-   pink #FF00FF background go in `ruby-kit/level3-raw/` (next to this repo) and need keying, cropping and resizing before import.
+3. Level 3's art was made with Gemini (`docs/level3-gemini-prompts.md`). The originals, cleaned pictures and the cleaning scripts are in
+   `ruby-kit/` (next to this repo). Level 3 hasn't been tried on a phone yet.
 4. `Assets/joystick/` (js.png, jsbg.png) isn't used by any scene. Keep it in case a joystick replaces the left/right buttons.
 
 ## Phases (do in order, checkpoint after each)

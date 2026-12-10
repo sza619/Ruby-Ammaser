@@ -66,8 +66,8 @@ public class HelpScreen : MonoBehaviour
         StarRule(strip, -300f, 1, "Finish the level");
         StarRule(strip, 0f, 2, "Reach the target");
         StarRule(strip, 300f, 3, "Get every ruby");
-        string targets = string.Join("     ", Progress.Levels.Select(l => $"{l.title}: {l.required} rubies"));
-        UiKit.Text(safe, "<color=#FFD040>Targets</color>     " + targets, 20f, new Vector2(0f, -196f), new Vector2(560f, 30f), Color.white);
+        string targets = string.Join("    ", Progress.Levels.Select(l => $"{l.title}: {l.required}"));
+        UiKit.Text(safe, "<color=#FFD040>Targets</color>    " + targets, 20f, new Vector2(0f, -196f), new Vector2(560f, 30f), Color.white);
 
         CornerButton(safe, "BACK", 0f, () => SceneFlow.Load("MainMenu"));
         CornerButton(safe, "NEXT", 1f, () => SceneFlow.Load("HelpMenu2"));

@@ -200,11 +200,14 @@ public class LevelManager : MonoBehaviour
     // Give it a yellow warning outline.
     void MarkDeadlyPlatforms()
     {
-        foreach (var platform in FindObjectsByType<MovingPlatform>(FindObjectsSortMode.None))
+        var platforms = FindObjectsByType<MovingPlatform>(FindObjectsSortMode.None);
+        foreach (var platform in platforms)
         {
             var sr = platform.GetComponent<SpriteRenderer>();
             var c = platform.GetComponent<Collider2D>();
             if (!platform.CompareTag("ground") || sr == null || c == null) continue;
+            // Level 3's has its own spiky picture.
+            if (!platforms.Any(p => p.CompareTag("forJumping") && p.GetComponent<SpriteRenderer>()?.sprite == sr.sprite)) continue;
             var outline = new GameObject("Deadly outline").AddComponent<SpriteRenderer>();
             outline.sprite = ProcArt.White;
             outline.color = new Color(1f, 0.92f, 0.1f);
@@ -242,6 +245,13 @@ public class LevelManager : MonoBehaviour
         }
 
         float bottom = -cam.orthographicSize - 0.2f;
+        var theme = FindAnyObjectByType<LevelTheme>();
+        if (theme != null && theme.hills != null)
+        {
+            ParallaxLayer.Create(cam.transform, "Parallax Hills", theme.hills, theme.hillsColor,
+                new Vector3(0f, bottom - theme.hills.bounds.min.y, 9f), Vector3.one, 0.6f, -80, mirror: false);
+            return;
+        }
         ParallaxLayer.Create(cam.transform, "Parallax Hills Back", ProcArt.Hills(1), new Color(0.05f, 0.02f, 0.08f, 0.45f),
             new Vector3(0f, bottom, 9.5f), new Vector3(1.6f, 1.4f, 1f), 0.75f, -90, mirror: false);
         ParallaxLayer.Create(cam.transform, "Parallax Hills Front", ProcArt.Hills(2), new Color(0.02f, 0.01f, 0.03f, 0.7f),
