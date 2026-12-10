@@ -1,0 +1,8 @@
+<!--
+  Managed code stripping (High, Android) removes unused code from the build.
+  Keep all of the game's own scripts (including SpriterDotNet) so nothing used through
+  reflection, UnityEvents or scene data is stripped by mistake. They are small.
+-->
+<linker>
+  <assembly fullname="Assembly-CSharp" preserve="all" />
+</linker>

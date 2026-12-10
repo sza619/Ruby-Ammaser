@@ -55,26 +55,41 @@ public class camfollow : MonoBehaviour
     {
         if (target == null) return;
         player = target.GetComponent<PlayerController>();
+        DisableCameraChildColliders();
         if (clampToLevel) FindLevelEdges();
         Snap();
     }
 
-    // Left/right edges = the outermost solid colliders except the very wide pit floor.
+    // Level 1's background (bg-1, a child of the camera) has a solid EdgeCollider2D that moves with
+    // the camera. While the camera followed the player exactly it never touched the player; now
+    // that the camera stops at minY, it would become an invisible floor over the pit. Turn it off.
+    void DisableCameraChildColliders()
+    {
+        foreach (var c in GetComponentsInChildren<Collider2D>())
+            if (!c.isTrigger) c.enabled = false;
+    }
+
+    // Left/right edges = the outermost solid colliders, ignoring the player, anything on the camera
+    // and the pit floor (a very wide "ground" collider). Wide platforms DO count: level 1's start
+    // platform is 43 units wide, and skipping it put the edge to the right of the player, so the
+    // camera started far from the player and the player was off-screen.
     void FindLevelEdges()
     {
         float left = float.PositiveInfinity, right = float.NegativeInfinity;
         foreach (var c in FindObjectsByType<Collider2D>(FindObjectsSortMode.None))
         {
-            if (c.isTrigger || c.attachedRigidbody != null && c.attachedRigidbody.transform == target) continue;
+            if (!c.enabled || c.isTrigger) continue;
+            if (c.transform.IsChildOf(target) || c.transform.IsChildOf(transform)) continue;
             var b = c.bounds;
-            if (b.size.x >= 20f) continue; // the pit floor spans the whole level
+            if (b.size.x >= 20f && c.CompareTag("ground")) continue; // the pit floor spans the whole level
             left = Mathf.Min(left, b.min.x);
             right = Mathf.Max(right, b.max.x);
         }
         if (left < right)
         {
-            minX = left;
-            maxX = right;
+            // Never let the edges exclude where the player starts.
+            minX = Mathf.Min(left, target.position.x - 1f);
+            maxX = Mathf.Max(right, target.position.x + 1f);
         }
         minY = target.position.y + offset.y - maxDropBelowStart;
     }
