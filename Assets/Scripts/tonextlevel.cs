@@ -1,18 +1,9 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
-using UnityEngine.SceneManagement;
-using UnityEngine.SocialPlatforms.Impl;
-public class tonextlevel : MonoBehaviour
+﻿// On the player in level 1 (GameScene). Touching the "door" goes to the level 2 intro.
+public class tonextlevel : DoorExit
 {
-    
-    private void OnCollisionEnter2D(Collision2D collision)
-    {
-       
-        if (collision.gameObject.tag == "door")
-        {
-            
-            SceneManager.LoadScene("level 2 text scene");
-        }
-    }
+    protected override string DoorTag => "door";
+    protected override string NextScene => "level 2 text scene";
+
+    // Level 2 starts with the rubies collected in level 1.
+    protected override void OnExit() => Scoredisplay.CarryScoreToNextLevel();
 }

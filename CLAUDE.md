@@ -49,6 +49,12 @@ The owner wants to work **one step at a time**. Finish one phase, show what chan
 `GameScene 1` (level 2) → `won scene`. Dying loads `lost scene`. Scenes are loaded **by name**, in
 `Assets/Scripts/*` (`maintogame`, `tonextlevel`, `togamescene1`, `tovictory`, `characterdestroy`, `restartbutton`, `backtomainmenu`, ...).
 
+Level exits: `tonextlevel` (level 1 player, tag `door`) and `tovictory` (level 2 player, tag `Vdoor`) derive from
+`DoorExit`, which works with solid or trigger doors. All loads that must not run twice go through `SceneFlow.Load`.
+The level 1 score carries into level 2 (`Scoredisplay.CarryScoreToNextLevel`). The `level 2 text scene` continues on a tap
+or after 3 s (`togamescene1`). To remove the stray `walk_000` and give each player its exit script, use the menu
+**Ruby Ammaser → Fix Level Flow** (`Assets/Editor/LevelFlowSetup.cs`).
+
 All 9 scenes are enabled in flow order, with `OpeningScene` at index 0. To reset the list, use the menu
 **Ruby Ammaser → Set Build Scenes** (`Assets/Editor/BuildScenesSetup.cs`).
 
