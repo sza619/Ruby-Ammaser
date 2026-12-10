@@ -11,6 +11,9 @@ public static class UiKit
     public static readonly Vector2 Reference = new Vector2(960, 540);
     public static readonly Color Panel = new Color(0.08f, 0.04f, 0.12f, 0.85f);
     public static readonly Color ButtonColor = new Color(0.55f, 0.12f, 0.2f, 1f);
+    // The main menu's own buttons (START, HELP, EXIT GAME in MainMenu.unity).
+    public static readonly Color MenuGrey = new Color(0.2924528f, 0.2924528f, 0.2924528f, 1f);
+    public static readonly Color MenuYellow = new Color(0.9170341f, 0.9433962f, 0.17354932f, 1f);
     public static readonly Color Gold = new Color(1f, 0.82f, 0.25f);
     public static readonly Color Dim = new Color(1f, 1f, 1f, 0.25f);
 
@@ -92,6 +95,16 @@ public static class UiKit
         button.targetGraphic = image;
         if (onClick != null) button.onClick.AddListener(onClick);
         Text(image.transform, label, size.y * 0.45f, Vector2.zero, size, Color.white);
+        return button;
+    }
+
+    // A button that looks like the main menu's: dark grey with yellow text.
+    public static Button MenuButton(Transform parent, string label, Vector2 position, Vector2 size, float fontSize, UnityAction onClick)
+    {
+        var button = Button(parent, label, position, size, onClick, MenuGrey);
+        var text = button.GetComponentInChildren<TextMeshProUGUI>();
+        text.color = MenuYellow;
+        text.fontSize = fontSize;
         return button;
     }
 

@@ -1,6 +1,7 @@
 # Level 3: asset guide
 
 Specs that match how levels 1 and 2 are built, so new art drops in without code changes.
+To make the art with Gemini, use the prompts in [level3-gemini-prompts.md](level3-gemini-prompts.md).
 
 ## General rules (all sprites)
 - **PNG with transparency**, imported as *Sprite (2D and UI)*, **Pixels Per Unit 100** (same as every existing sprite).

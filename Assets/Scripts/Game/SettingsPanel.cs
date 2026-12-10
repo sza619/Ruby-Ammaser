@@ -6,10 +6,6 @@ using UnityEngine;
 // Android Back closes it.
 public class SettingsPanel : MonoBehaviour
 {
-    // Colours of the main menu's buttons in MainMenu.unity.
-    static readonly Color MenuGrey = new Color(0.2924528f, 0.2924528f, 0.2924528f, 1f);
-    static readonly Color MenuYellow = new Color(0.9170341f, 0.9433962f, 0.17354932f, 1f);
-
     GameObject panel;
     TextMeshProUGUI vibrationLabel, resetLabel;
     bool confirmReset;
@@ -20,11 +16,7 @@ public class SettingsPanel : MonoBehaviour
         UiKit.EnsureEventSystem();
         var safe = UiKit.Canvas("Settings", 15);
         var settings = safe.gameObject.AddComponent<SettingsPanel>();
-        // Same look as the main menu's own buttons (START, HELP, EXIT GAME): dark grey, yellow capitals.
-        var button = UiKit.Button(safe, "SETTINGS", Vector2.zero, new Vector2(130f, 44f), settings.Open, MenuGrey);
-        var label = button.GetComponentInChildren<TextMeshProUGUI>();
-        label.color = MenuYellow;
-        label.fontSize = 20f;
+        var button = UiKit.MenuButton(safe, "SETTINGS", Vector2.zero, new Vector2(130f, 44f), 20f, settings.Open);
         var rt = (RectTransform)button.transform;
         rt.anchorMin = rt.anchorMax = new Vector2(1f, 1f);
         rt.anchoredPosition = new Vector2(-80f, -36f);

@@ -96,6 +96,8 @@ Step 3 (Dec 2026) additions:
 - **Deadly moving platforms** (tag `ground`) get a yellow outline (`LevelManager.MarkDeadlyPlatforms`).
 - **If `LevelManager.Awake` throws, the whole level breaks** (no HUD, and the background hides everything with sorting order 0).
   This happened in level 2: its ruby spider has a 3D `CapsuleCollider`, which blocks adding 2D colliders. `AddPickupCollider` removes it.
+- **Help screens** (`HelpMenu` = rules, `HelpMenu2` = controls) are built in code by `HelpScreen`, with picture cards. The menu
+  **Ruby Ammaser → Set Up Help Screens** (`Assets/Editor/HelpScreenSetup.cs`) places it and its sprites. Targets come from `Progress.Levels`.
 - **Level Select** uses `UiKit.Canvas(fitWhole: true)` (Expand) so it fits 20:9; Back is pinned bottom-left.
 - **Level music:** levels play `Resources/LevelMusic` if it exists, otherwise the menu track.
 - **Docs:** `docs/device-testing.md`, plus `docs/privacy-policy.md` and `.html` (to be hosted somewhere for Google Play).
@@ -110,7 +112,8 @@ CrossPlatformInput (replaced by `PlayerController` + `TouchControls`), the on-sc
    be too small for fingers. Check this on the device in Phase 4.
    The fix so far: invisible touch areas of at least 220×64 (see Set Up Game Features). Check them on the device.
 2. The secret rubies are just the highest ruby in each level. Move them somewhere properly hidden.
-3. Level 3 is planned. The owner is making the art.
+3. Level 3 is planned: "Frozen Cavern". The owner is making the art with Gemini (`docs/level3-gemini-prompts.md`). Raw pictures on a
+   pink #FF00FF background go in `ruby-kit/level3-raw/` (next to this repo) and need keying, cropping and resizing before import.
 4. `Assets/joystick/` (js.png, jsbg.png) isn't used by any scene. Keep it in case a joystick replaces the left/right buttons.
 
 ## Phases (do in order, checkpoint after each)
