@@ -37,7 +37,7 @@ Build with **Development Build** ticked first: an fps counter appears in the bot
 
 ## Game flow
 - [ ] Level 1 → level 2 intro (tap or wait 3 s) → level 2 → won screen. Score carries over.
-- [ ] Door stays shut until you have enough rubies ("Need N more rubies!").
+- [ ] The door works with any number of rubies: below the target = 1 star, target = 2, every ruby = 3.
 - [ ] Losing all hearts → lost screen → Restart retries the same level.
 - [ ] Falling into the pit → fade → back at the last checkpoint flag.
 - [ ] Level select: level 2 locked until level 1 is finished; stars, best rubies and best time shown after.
