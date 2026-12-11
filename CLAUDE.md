@@ -101,7 +101,8 @@ Step 3 (Dec 2026) additions:
   **replaces** the scenes, so after editing them by hand don't run it again. Art is in `Assets/characters/level3/`. New traps:
   `FallingIcicle`, `CrackingStone`, `BatPatrol` (stompable; keep bats
   low over solid ground, never over gaps: the player is 2.75 units tall and touches them on every jump). `LevelTheme` gives a level its own parallax hills.
-- **The player has no friction** (`PlayerController.Awake`), so holding a direction against a platform's side doesn't stick.
+- **The player has no friction** (`PlayerController.Awake`), so holding a direction against a platform's side doesn't stick. Its Rigidbody2D
+  interpolates: without it the goblin stutters (looks blurry) on high-refresh PC screens.
 - **Help screens** (`HelpMenu` = rules, `HelpMenu2` = controls) are built in code by `HelpScreen`, with picture cards. The menu
   **Ruby Ammaser → Set Up Help Screens** (`Assets/Editor/HelpScreenSetup.cs`) places it and its sprites. Targets come from `Progress.Levels`.
 - **Level Select** uses `UiKit.Canvas(fitWhole: true)` (Expand) so it fits 20:9; Back is pinned bottom-left.
@@ -112,6 +113,8 @@ Step 3 (Dec 2026) additions:
   mover (`MovingPlatform` via its rigidbody, `GhostPatrol`, `SpiderMovement`, `FallingIcicle.DangerZone`/`SafeFor`,
   `CrackingStone.SolidFrom`/`SolidUntil`). It sticks to a chosen run-up plan while it stays safe. While it drives, the hearts
   never drop below 1 and `LevelManager.Finish` doesn't save stars or best scores. A bottom-centre button hands control back.
+  Taking over is remembered for the rest of the run (`DemoBot.PlayerHasControl`). On PC a move/jump key also takes over,
+  and the button is deselected after a click, because Space is also UI Submit and would click it again.
   Tested: it finishes all three levels in about 3.5 minutes, usually with 0 to 2 hits.
 - **Checkpoints** (`Checkpoint` → `PlayerHealth.SetCheckpoint(feet)`): the respawn point is lifted by the distance from the
   player's pivot to its lowest collider. (It used to be +1, which respawned the player half inside the platform.)

@@ -25,6 +25,7 @@ public static class GameBootstrap
         {
             SettingsPanel.AddButton();
             DemoBot.RunMode = false; // bot mode lasts one run
+            DemoBot.PlayerHasControl = false;
         }
 
         // "Level complete" banner on the screens shown after a level.

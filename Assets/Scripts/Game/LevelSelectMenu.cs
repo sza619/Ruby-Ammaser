@@ -49,6 +49,7 @@ public class LevelSelectMenu : MonoBehaviour
     void ToggleBot()
     {
         DemoBot.RunMode = !DemoBot.RunMode;
+        DemoBot.PlayerHasControl = false;
         ShowBot();
     }
 

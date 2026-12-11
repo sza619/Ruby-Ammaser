@@ -62,6 +62,11 @@ public class PlayerController : MonoBehaviour
         sr = GetComponent<SpriteRenderer>();
         body = GetComponent<Collider2D>();
 
+        // Physics runs 50 times a second, the screen up to 179 (PC) or 60 (phone). Without interpolation the
+        // player only moves on physics steps while the camera glides every frame, so the goblin stutters and
+        // looks blurry while walking.
+        rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+
         // No friction: otherwise jumping into the side of a platform and holding the direction glues the
         // player to it. Walking and stopping don't need friction, the speed is set every step.
         var slippery = new PhysicsMaterial2D("Player") { friction = 0f, bounciness = 0f };

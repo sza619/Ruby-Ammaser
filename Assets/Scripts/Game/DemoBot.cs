@@ -20,6 +20,8 @@ public class DemoBot : MonoBehaviour
     public static bool RunMode;
     // The bot has played part of the current level (so its result isn't saved).
     public static bool UsedThisLevel;
+    // The player took over: the next levels and restarts of this run start with the player in control.
+    public static bool PlayerHasControl;
     public static bool Driving => instance != null && instance.driving;
 
     static DemoBot instance;
@@ -118,7 +120,7 @@ public class DemoBot : MonoBehaviour
         cut = pc.jumpCutMultiplier;
         moveButtons = FindMoveButtons();
         BuildToggle();
-        SetDriving(true);
+        SetDriving(!PlayerHasControl);
         lastProgressX = pc.transform.position.x;
         lastProgressTime = Time.time;
     }
@@ -137,7 +139,28 @@ public class DemoBot : MonoBehaviour
         if (on) UsedThisLevel = true;
         ReleaseAll();
         foreach (var b in moveButtons) if (b != null) b.SetActive(!on);
-        if (toggleLabel != null) toggleLabel.text = on ? "BOT PLAYING  ·  TAP TO TAKE OVER" : "YOU ARE PLAYING  ·  TAP FOR BOT";
+        if (toggleLabel != null) toggleLabel.text = on ? "BOT PLAYING  ·  " + (Application.isMobilePlatform ? "TAP" : "CLICK OR MOVE") + " TO TAKE OVER"
+                                                       : "YOU ARE PLAYING  ·  " + (Application.isMobilePlatform ? "TAP" : "CLICK") + " FOR BOT";
+    }
+
+    // The toggle button and the PC keys. Remembered for the rest of the run.
+    void Choose(bool botDrives)
+    {
+        PlayerHasControl = !botDrives;
+        SetDriving(botDrives);
+        // A clicked button stays "selected", and Space / Enter would click it again (Space is also jump).
+        var es = UnityEngine.EventSystems.EventSystem.current;
+        if (es != null) es.SetSelectedGameObject(null);
+    }
+
+    void Update()
+    {
+        // On PC, pressing a move or jump key while the bot plays hands control to the player.
+        if (driving && Time.timeScale > 0f && !Application.isMobilePlatform &&
+            (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.UpArrow) ||
+             Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.W) ||
+             Input.GetKeyDown(KeyCode.Space)))
+            Choose(false);
     }
 
     static GameObject[] FindMoveButtons()
@@ -152,8 +175,9 @@ public class DemoBot : MonoBehaviour
     {
         UiKit.EnsureEventSystem();
         var safe = UiKit.Canvas("BotToggle", 12); // above the touch buttons (10), below the pause menu (20)
-        toggle = UiKit.Button(safe, "", Vector2.zero, new Vector2(330f, 40f), () => SetDriving(!driving),
+        toggle = UiKit.Button(safe, "", Vector2.zero, new Vector2(330f, 40f), () => Choose(!driving),
             new Color(0.08f, 0.04f, 0.12f, 0.75f));
+        toggle.navigation = new UnityEngine.UI.Navigation { mode = UnityEngine.UI.Navigation.Mode.None };
         var rt = (RectTransform)toggle.transform;
         rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0f);
         rt.anchoredPosition = new Vector2(0f, 30f);

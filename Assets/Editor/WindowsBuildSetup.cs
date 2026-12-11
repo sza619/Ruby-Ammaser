@@ -61,7 +61,7 @@ public static class WindowsBuildSetup
         EditorUtility.RevealInFinder(ExePath);
     }
 
-    // Copies each texture's Android size limit to a PC override, with normal compression.
+    // Copies each texture's Android size limit to a PC override, with high-quality compression (BC7: same size as DXT5, fewer smudges).
     static int ApplyPcTextureSettings()
     {
         int n = 0;
@@ -74,11 +74,11 @@ public static class WindowsBuildSetup
             var pc = ti.GetPlatformTextureSettings("Standalone");
             if (pc.overridden && pc.maxTextureSize == android.maxTextureSize
                 && pc.format == TextureImporterFormat.Automatic
-                && pc.textureCompression == TextureImporterCompression.Compressed) continue;
+                && pc.textureCompression == TextureImporterCompression.CompressedHQ) continue;
             pc.overridden = true;
             pc.maxTextureSize = android.maxTextureSize;
             pc.format = TextureImporterFormat.Automatic;
-            pc.textureCompression = TextureImporterCompression.Compressed;
+            pc.textureCompression = TextureImporterCompression.CompressedHQ;
             ti.SetPlatformTextureSettings(pc);
             ti.SaveAndReimport();
             n++;
