@@ -115,6 +115,10 @@ Step 3 (Dec 2026) additions:
   Tested: it finishes all three levels in about 3.5 minutes, usually with 0 to 2 hits.
 - **Checkpoints** (`Checkpoint` → `PlayerHealth.SetCheckpoint(feet)`): the respawn point is lifted by the distance from the
   player's pivot to its lowest collider. (It used to be +1, which respawned the player half inside the platform.)
+- **PC build:** the menu **Ruby Ammaser → Windows: Build PC** (`Assets/Editor/WindowsBuildSetup.cs`) builds
+  `Builds/PC/Ruby Ammaser.exe` (about 110 MB). Without it the PC build is about 400 MB, because only the Android texture
+  settings shrink and compress the large art. It copies each texture's Android size limit to a PC override (this changes the
+  texture `.meta` files on the first run) and packs the data with LZ4HC. It switches the editor to Windows.
 - **Docs:** `docs/device-testing.md`, plus `docs/privacy-policy.md` and `.html` (to be hosted somewhere for Google Play).
 
 All 12 scenes are enabled in flow order, with `OpeningScene` at index 0. To reset the list, use the menu
