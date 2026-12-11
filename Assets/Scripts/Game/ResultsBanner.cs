@@ -23,6 +23,7 @@ public static class ResultsBanner
             new Vector2(-110f, 2f), new Vector2(300f, 26f), r.newBest ? UiKit.Gold : Color.white);
         string extra = $"Time {Progress.FormatTime(r.time)}" + (r.newBestTime ? "  NEW RECORD!" : "");
         if (r.secretTotal > 0) extra += $"   Secrets {r.secrets} / {r.secretTotal}";
+        if (r.bot) extra += "   (BOT)"; // the bot played: not saved
         UiKit.Text(panel, extra, 15f, new Vector2(-110f, -28f), new Vector2(300f, 26f),
             r.newBestTime ? UiKit.Gold : Color.white);
         UiKit.Stars(panel, new Vector2(160f, 0f), 46f, r.stars);

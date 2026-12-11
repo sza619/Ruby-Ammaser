@@ -39,8 +39,11 @@ Build with **Development Build** ticked first: an fps counter appears in the bot
 - [ ] Level 1 → level 2 intro (tap or wait 3 s) → level 2 → level 3 intro → level 3 → won screen. Score carries over.
 - [ ] The door works with any number of rubies: below the target = 1 star, target = 2, every ruby = 3.
 - [ ] Losing all hearts → lost screen → Restart retries the same level.
-- [ ] Falling into the pit → fade → back at the last checkpoint flag.
+- [ ] Falling into the pit → fade → back at the last checkpoint flag, standing on the platform (not sunk into it).
 - [ ] Level 3: icicles shake before they fall, cracked stones drop about a second after landing and come back, bats can be stomped, spiked platforms hurt.
+- [ ] Bot mode: Level Select → BOT MODE: ON → PLAY. The goblin plays all three levels by itself to the won screen
+      (it can lose hearts but never the last one). The bottom button hands control back and forth. Stars are not saved.
+- [ ] Bot mode doesn't make the phone hot or drop below ~55 fps (it simulates moves ahead every physics step).
 - [ ] Level select: each level is locked until the one before is finished; stars, best rubies and best time shown after.
 - [ ] Settings → Reset progress (tap twice) clears stars and locks levels 2 and 3 again.
 - [ ] Close the app fully and reopen: stars and settings are still there.

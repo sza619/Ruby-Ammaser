@@ -31,7 +31,17 @@ public class PlayerHealth : MonoBehaviour
 
     void Start() => visual = PlayerVisual.Attach(controller);
 
-    public void SetCheckpoint(Vector3 position) => respawnPoint = position;
+    // feet: where the player's feet go on respawn (the checkpoint flag stands on the platform).
+    // The player's pivot is in its middle, so lift it by the distance from the pivot to its lowest collider;
+    // respawning lower than that put the player half inside the platform.
+    public void SetCheckpoint(Vector3 feet)
+    {
+        float lowest = float.PositiveInfinity;
+        foreach (var c in GetComponentsInChildren<Collider2D>())
+            if (c.enabled && !c.isTrigger) lowest = Mathf.Min(lowest, c.bounds.min.y);
+        float lift = float.IsInfinity(lowest) ? 1.6f : transform.position.y - lowest;
+        respawnPoint = feet + Vector3.up * (lift + 0.05f);
+    }
 
     // hazard: what hurt us (for the knockback direction). fell: true for the pit / falling off the level.
     public void Hurt(Vector3 hazard, bool fell)
@@ -39,7 +49,7 @@ public class PlayerHealth : MonoBehaviour
         if (IsDead || respawning) return;
         if (!fell && Time.time < invulnerableUntil) return;
 
-        Hearts = Mathf.Max(0, Hearts - 1);
+        Hearts = Mathf.Max(DemoBot.Driving ? 1 : 0, Hearts - 1); // the bot never loses the demo
         HeartsChanged?.Invoke(Hearts);
         camfollow.ShakeMain(0.3f, 0.35f);
         Haptics.Pulse(60);

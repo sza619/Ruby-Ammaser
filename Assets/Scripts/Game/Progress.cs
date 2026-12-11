@@ -116,7 +116,7 @@ public static class RunState
     {
         public int level, collected, total, stars, secrets, secretTotal;
         public float time;
-        public bool newBest, newBestTime;
+        public bool newBest, newBestTime, bot;
     }
 
     static int? pendingStartScore;

@@ -10,6 +10,11 @@ public class CrackingStone : MonoBehaviour
 
     static readonly Color Dust = new Color(0.75f, 0.9f, 1f);
 
+    // For the bot (DemoBot): where it stands when solid, and from/until when it is solid (seconds from now).
+    public Bounds HomeBounds { get; private set; }
+    public float SolidFrom => state == State.Falling ? returnDelay - timer + 0.4f : state == State.Returning ? 0.4f - timer : 0f;
+    public float SolidUntil => state == State.Shaking ? holdTime - timer : float.PositiveInfinity;
+
     enum State { Solid, Shaking, Falling, Returning }
     State state;
     float timer, fallSpeed;
@@ -21,6 +26,7 @@ public class CrackingStone : MonoBehaviour
     {
         home = transform.position;
         body = GetComponent<Collider2D>();
+        HomeBounds = body.bounds;
 
         var sr = GetComponent<SpriteRenderer>();
         var cracks = new GameObject("Cracks").AddComponent<SpriteRenderer>();

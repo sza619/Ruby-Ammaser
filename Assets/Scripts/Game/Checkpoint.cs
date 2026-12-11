@@ -34,7 +34,7 @@ public class Checkpoint : MonoBehaviour
         if (health == null) return;
 
         reached = true;
-        health.SetCheckpoint(transform.position + Vector3.up * 1f);
+        health.SetCheckpoint(transform.position);
         flag.color = Active;
         Fx.Sparkle(transform.position + Vector3.up * 1.6f, Active, 10);
         GameAudio.PlayCheckpoint();

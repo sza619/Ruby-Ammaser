@@ -22,7 +22,10 @@ public static class GameBootstrap
             new GameObject("LevelManager").AddComponent<LevelManager>();
 
         if (scene.name == "MainMenu")
+        {
             SettingsPanel.AddButton();
+            DemoBot.RunMode = false; // bot mode lasts one run
+        }
 
         // "Level complete" banner on the screens shown after a level.
         if (scene.name == "level 2 text scene" || scene.name == "level 3 text scene" || scene.name == "won scene")

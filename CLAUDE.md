@@ -106,6 +106,15 @@ Step 3 (Dec 2026) additions:
   **Ruby Ammaser → Set Up Help Screens** (`Assets/Editor/HelpScreenSetup.cs`) places it and its sprites. Targets come from `Progress.Levels`.
 - **Level Select** uses `UiKit.Canvas(fitWhole: true)` (Expand) so it fits 20:9; Back is pinned bottom-left.
 - **Level music:** levels play `Resources/LevelMusic` if it exists, otherwise the menu track.
+- **Bot mode (demo)** (`DemoBot`, Dec 2026): Level Select's **BOT MODE** button turns it on for the run (cleared on the main
+  menu). The bot presses the same `TouchInput` buttons as a player. Every physics step it simulates candidate moves about
+  3 s ahead (walk, wait, jumps, "run-up or wait, then jump", "jump straight up, then steer") against every collider and
+  mover (`MovingPlatform` via its rigidbody, `GhostPatrol`, `SpiderMovement`, `FallingIcicle.DangerZone`/`SafeFor`,
+  `CrackingStone.SolidFrom`/`SolidUntil`). It sticks to a chosen run-up plan while it stays safe. While it drives, the hearts
+  never drop below 1 and `LevelManager.Finish` doesn't save stars or best scores. A bottom-centre button hands control back.
+  Tested: it finishes all three levels in about 3.5 minutes, usually with 0 to 2 hits.
+- **Checkpoints** (`Checkpoint` → `PlayerHealth.SetCheckpoint(feet)`): the respawn point is lifted by the distance from the
+  player's pivot to its lowest collider. (It used to be +1, which respawned the player half inside the platform.)
 - **Docs:** `docs/device-testing.md`, plus `docs/privacy-policy.md` and `.html` (to be hosted somewhere for Google Play).
 
 All 12 scenes are enabled in flow order, with `OpeningScene` at index 0. To reset the list, use the menu

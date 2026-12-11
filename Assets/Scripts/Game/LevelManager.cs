@@ -43,6 +43,7 @@ public class LevelManager : MonoBehaviour
         var scene = SceneManager.GetActiveScene().name;
         LevelIndex = Progress.IndexOf(scene);
         RunState.BeginLevel(scene);
+        DemoBot.UsedThisLevel = false;
 
         player = FindAnyObjectByType<PlayerController>();
         health = player.GetComponent<PlayerHealth>();
@@ -60,7 +61,7 @@ public class LevelManager : MonoBehaviour
         if (door != null)
             doorSprite = door.GetComponent<SpriteRenderer>();
 
-        if (LevelIndex == 0 && PlayerPrefs.GetInt("tutorialDone", 0) == 0)
+        if (LevelIndex == 0 && PlayerPrefs.GetInt("tutorialDone", 0) == 0 && !DemoBot.RunMode)
             TutorialHints.Create(player, door, deceivers);
     }
 
@@ -71,6 +72,7 @@ public class LevelManager : MonoBehaviour
             PlaceCheckpoints();
         BuildParallax();
         MarkDeadlyPlatforms();
+        if (DemoBot.RunMode) DemoBot.Attach(player);
     }
 
     void Update()
@@ -107,13 +109,16 @@ public class LevelManager : MonoBehaviour
         player.Freeze();
         int collected = Collected;
         int stars = Progress.StarsFor(collected, TotalRubies, Required);
-        var record = Progress.Save(LevelIndex, collected, TotalRubies, stars, Elapsed, SecretsFound, SecretTotal);
-        if (LevelIndex == 0) { PlayerPrefs.SetInt("tutorialDone", 1); PlayerPrefs.Save(); }
+        // A level the bot played (even partly) isn't saved: stars are the player's to earn.
+        bool bot = DemoBot.UsedThisLevel;
+        var record = bot ? new Progress.Record()
+            : Progress.Save(LevelIndex, collected, TotalRubies, stars, Elapsed, SecretsFound, SecretTotal);
+        if (LevelIndex == 0 && !bot) { PlayerPrefs.SetInt("tutorialDone", 1); PlayerPrefs.Save(); }
         RunState.LastResult = new RunState.Result
         {
             level = LevelIndex, collected = collected, total = TotalRubies, stars = stars,
             newBest = record.newBestRubies, time = Elapsed, newBestTime = record.newBestTime,
-            secrets = SecretsFound, secretTotal = SecretTotal,
+            secrets = SecretsFound, secretTotal = SecretTotal, bot = bot,
         };
     }
 

@@ -2,7 +2,7 @@ using UnityEngine;
 
 // The level-select screen (scene "LevelSelect", made by Ruby Ammaser > Set Up Game Features).
 // Builds its UI in code: one card per level with its stars and best ruby count; locked levels
-// are greyed out. Also has the music/sound sliders and a Back button (= Android Back).
+// are greyed out. Also has the music/sound sliders, a Back button (= Android Back) and the bot mode switch.
 public class LevelSelectMenu : MonoBehaviour
 {
     [Tooltip("Full-screen background picture (the main menu's).")]
@@ -35,6 +35,27 @@ public class LevelSelectMenu : MonoBehaviour
         var back = (RectTransform)UiKit.Button(safe, "Back", Vector2.zero, new Vector2(140f, 50f), Back).transform;
         back.anchorMin = back.anchorMax = back.pivot = Vector2.zero;
         back.anchoredPosition = new Vector2(20f, 16f);
+
+        // Bot mode: PLAY then lets the goblin play by itself, through to the end of the game.
+        var bot = (RectTransform)UiKit.Button(safe, "", Vector2.zero, new Vector2(200f, 50f), ToggleBot).transform;
+        bot.anchorMin = bot.anchorMax = bot.pivot = new Vector2(1f, 0f);
+        bot.anchoredPosition = new Vector2(-20f, 16f);
+        botButton = bot.GetComponent<UnityEngine.UI.Button>();
+        ShowBot();
+    }
+
+    UnityEngine.UI.Button botButton;
+
+    void ToggleBot()
+    {
+        DemoBot.RunMode = !DemoBot.RunMode;
+        ShowBot();
+    }
+
+    void ShowBot()
+    {
+        botButton.GetComponentInChildren<TMPro.TextMeshProUGUI>().text = DemoBot.RunMode ? "BOT MODE: ON" : "BOT MODE: OFF";
+        botButton.image.color = DemoBot.RunMode ? new Color(0.15f, 0.5f, 0.25f) : UiKit.MenuGrey;
     }
 
     void LevelCard(Transform parent, int index, Vector2 position)

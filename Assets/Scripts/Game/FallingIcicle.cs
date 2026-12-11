@@ -12,6 +12,10 @@ public class FallingIcicle : MonoBehaviour
 
     static readonly Color Ice = new Color(0.7f, 0.92f, 1f);
 
+    // For the bot (DemoBot): where it can hurt (the column under it), and for how long it is surely harmless.
+    public Bounds DangerZone { get; private set; }
+    public float SafeFor => state == State.Gone ? regrowDelay - timer + 0.5f : state == State.Growing ? 0.5f - timer : 0f;
+
     enum State { Hanging, Shaking, Falling, Gone, Growing }
     State state;
     float timer, fallSpeed, floorY, halfHeight;
@@ -39,6 +43,8 @@ public class FallingIcicle : MonoBehaviour
             floorY = hit.point.y;
             break;
         }
+        float width = sr.bounds.size.x * 0.6f, top = home.y + halfHeight;
+        DangerZone = new Bounds(new Vector3(home.x, (top + floorY) / 2f), new Vector3(width, top - floorY));
     }
 
     void FixedUpdate()
